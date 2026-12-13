@@ -132,4 +132,5 @@ if (chief.status === "ok") {
 
 const out = { schema: "northstar-agents-run/1", generated_at: new Date().toISOString(), employees: results, reports: reports.slice(0, KEEP_REPORTS) };
 fs.writeFileSync(OUT, JSON.stringify(out, null, 2) + "\n");
+if (chief.status === "ok") fs.writeFileSync(path.join(ROOT, "data", "today.md"), `# Daily master report ${data.today}\n\n${chief.output}\n`);
 console.log(`wrote ${path.relative(ROOT, OUT)}`);
