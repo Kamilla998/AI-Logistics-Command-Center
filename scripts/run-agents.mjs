@@ -47,8 +47,23 @@ if (!provider) { console.error("Set GEMINI_API_KEY, ANTHROPIC_API_KEY or OPENAI_
 const DELAY = Number(process.env.AGENT_DELAY_MS || (provider === "gemini" ? 7000 : 0));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
+// Gemini: if a model is unavailable (404) the next one is tried and remembered.
+const GEMINI_MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-3.1-flash-lite"];
+const models = process.env.AGENT_MODEL ? [process.env.AGENT_MODEL]
+  : provider === "gemini" ? GEMINI_MODELS : [provider === "anthropic" ? "claude-sonnet-5-5" : "gpt-4o-mini"];
+let modelIdx = 0;
+
 async function ask(prompt) {
-  const model = process.env.AGENT_MODEL || (provider === "anthropic" ? "claude-sonnet-5-5" : provider === "gemini" ? "gemini-2.5-flash" : "gpt-4o-mini");
+  for (;;) {
+    try { return await askOnce(prompt, models[modelIdx]); }
+    catch (err) {
+      if (err.status === 404 && modelIdx < models.length - 1) { console.error(`model ${models[modelIdx]} unavailable, trying ${models[modelIdx + 1]}`); modelIdx++; continue; }
+      throw err;
+    }
+  }
+}
+
+async function askOnce(prompt, model) {
   const chatUrl = provider === "gemini"
     ? `${process.env.GEMINI_BASE_URL || "https://generativelanguage.googleapis.com"}/v1beta/openai/chat/completions`
     : `${process.env.OPENAI_BASE_URL || "https://api.openai.com"}/v1/chat/completions`;
@@ -64,7 +79,12 @@ async function ask(prompt) {
         headers: { "content-type": "application/json", authorization: `Bearer ${key}` },
         body: JSON.stringify({ model, max_tokens: 4000, messages: [{ role: "user", content: prompt }] })
       });
-  if (!res.ok) throw new Error(`model API ${res.status}`);
+  if (!res.ok) {
+    const body = (await res.text().catch(() => "")).replace(/\s+/g, " ").slice(0, 300);
+    const e = new Error(`model API ${res.status} (${model}) ${body}`);
+    e.status = res.status;
+    throw e;
+  }
   const j = await res.json();
   const text = provider === "anthropic" ? j.content?.map(b => b.text || "").join("") : j.choices?.[0]?.message?.content;
   if (!text) throw new Error("empty answer");
@@ -76,7 +96,7 @@ async function work(e, data, extra = "") {
   let lastErr;
   for (let i = 0; i < 3; i++) {
     try { const output = await ask(prompt); await sleep(DELAY); return { status: "ok", output }; }
-    catch (err) { lastErr = err; await sleep(15000 * (i + 1)); }
+    catch (err) { lastErr = err; if ([400, 401, 403, 404].includes(err.status)) break; await sleep(15000 * (i + 1)); }
   }
   console.error(`${e.slug}: ${lastErr.message}`);
   return { status: "failed", output: "" };
