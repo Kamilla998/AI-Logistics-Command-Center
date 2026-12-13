@@ -1,0 +1,159 @@
+{
+  "note": "Demo data. Replace with your real loads and drivers; the agents read this file.",
+  "loads": [
+    {
+      "id": "LD-28491",
+      "origin": "Los Angeles, CA",
+      "destination": "Dallas, TX",
+      "driver": "Marcus Johnson",
+      "pickup": "2026-11-21",
+      "delivery": "2026-11-22",
+      "status": "In Transit",
+      "rate": 2850,
+      "rate_usd": 2850
+    },
+    {
+      "id": "LD-28490",
+      "origin": "Chicago, IL",
+      "destination": "Atlanta, GA",
+      "driver": "Sarah Williams",
+      "pickup": "2026-11-20",
+      "delivery": "2026-11-21",
+      "status": "Delivered",
+      "rate": 1940,
+      "rate_usd": 1940
+    },
+    {
+      "id": "LD-28489",
+      "origin": "Houston, TX",
+      "destination": "Phoenix, AZ",
+      "driver": "David Chen",
+      "pickup": "2026-11-21",
+      "delivery": "2026-11-23",
+      "status": "In Transit",
+      "rate": 3120,
+      "rate_usd": 3120
+    },
+    {
+      "id": "LD-28488",
+      "origin": "New York, NY",
+      "destination": "Boston, MA",
+      "driver": "James Miller",
+      "pickup": "2026-11-21",
+      "delivery": "2026-11-21",
+      "status": "Delayed",
+      "rate": 980,
+      "rate_usd": 980
+    },
+    {
+      "id": "LD-28487",
+      "origin": "Miami, FL",
+      "destination": "Orlando, FL",
+      "driver": "Olivia Brown",
+      "pickup": "2026-11-20",
+      "delivery": "2026-11-20",
+      "status": "Delivered",
+      "rate": 760,
+      "rate_usd": 760
+    },
+    {
+      "id": "LD-28486",
+      "origin": "Denver, CO",
+      "destination": "Kansas City, MO",
+      "driver": "Noah Davis",
+      "pickup": "2026-11-22",
+      "delivery": "2026-11-23",
+      "status": "Pending",
+      "rate": 1680,
+      "rate_usd": 1680
+    },
+    {
+      "id": "LD-28485",
+      "origin": "Seattle, WA",
+      "destination": "Portland, OR",
+      "driver": "Ethan Wilson",
+      "pickup": "2026-11-21",
+      "delivery": "2026-11-21",
+      "status": "In Transit",
+      "rate": 890,
+      "rate_usd": 890
+    },
+    {
+      "id": "LD-28484",
+      "origin": "Nashville, TN",
+      "destination": "Charlotte, NC",
+      "driver": "Ava Martinez",
+      "pickup": "2026-11-20",
+      "delivery": "2026-11-21",
+      "status": "Delivered",
+      "rate": 1320,
+      "rate_usd": 1320
+    }
+  ],
+  "drivers": [
+    {
+      "name": "Marcus Johnson",
+      "truck": "T-104",
+      "location": "Dallas, TX",
+      "load": "LD-28491",
+      "hours_left": "7h 20m",
+      "status": "On route"
+    },
+    {
+      "name": "Sarah Williams",
+      "truck": "T-087",
+      "location": "Atlanta, GA",
+      "load": "—",
+      "hours_left": "10h 45m",
+      "status": "Available"
+    },
+    {
+      "name": "David Chen",
+      "truck": "T-112",
+      "location": "El Paso, TX",
+      "load": "LD-28489",
+      "hours_left": "6h 10m",
+      "status": "On route"
+    },
+    {
+      "name": "James Miller",
+      "truck": "T-063",
+      "location": "New York, NY",
+      "load": "LD-28488",
+      "hours_left": "4h 30m",
+      "status": "Attention"
+    },
+    {
+      "name": "Olivia Brown",
+      "truck": "T-091",
+      "location": "Orlando, FL",
+      "load": "—",
+      "hours_left": "11h 00m",
+      "status": "Available"
+    },
+    {
+      "name": "Noah Davis",
+      "truck": "T-125",
+      "location": "Denver, CO",
+      "load": "LD-28486",
+      "hours_left": "8h 15m",
+      "status": "Assigned"
+    },
+    {
+      "name": "Ethan Wilson",
+      "truck": "T-076",
+      "location": "Portland, OR",
+      "load": "LD-28485",
+      "hours_left": "5h 50m",
+      "status": "On route"
+    },
+    {
+      "name": "Ava Martinez",
+      "truck": "T-099",
+      "location": "Charlotte, NC",
+      "load": "—",
+      "hours_left": "9h 40m",
+      "status": "Available"
+    }
+  ]
+}

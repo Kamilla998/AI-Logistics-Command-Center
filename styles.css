@@ -18,3 +18,6 @@ footer{border-top:1px solid #202b39;margin-top:22px;padding:14px 0;color:#5e6c7e
 .agent-mini .agent-state-active{color:#65d7ac}.agent-mini .agent-state-attention{color:#ffb575}.agent-mini .agent-state-not-installed{color:#8a96a8}
 .notice-warn{border-color:#5a3a2a;background:#231a1c}.notice-warn>span{color:#ffb575}.notice-warn p{margin:3px 0 0}
 .brief-body{padding:6px 0}.brief-md{margin:10px 0 12px;font-size:10px;color:#c3cedb;line-height:1.6}.brief-md h3,.brief-md h4,.brief-md h5{font:700 11px Manrope;color:#e0e7ef;margin:14px 0 4px}.brief-md ul{margin:4px 0;padding-left:18px}.brief-md code{background:#1d2738;padding:1px 4px;border-radius:3px;font-size:9px}.brief-md a{color:#a995ff}
+.agent-run{margin-top:12px;width:100%;justify-content:center;font-size:9px;padding:8px 10px}
+.live-panel{margin-top:14px}.live-panel[hidden]{display:none}.live-task{width:100%;box-sizing:border-box;background:#0e1520;border:1px solid #2a384b;border-radius:6px;color:#dbe3ed;font:inherit;font-size:10px;padding:10px;resize:vertical;line-height:1.5}
+.live-actions{display:flex;align-items:center;gap:10px;margin:10px 0}.live-actions small{color:#8190a3;font-size:9px}.live-out{min-height:20px;padding-top:4px}

@@ -1,0 +1,35 @@
+name: AI employees daily run
+
+on:
+  schedule:
+    - cron: "0 12 * * 1-5"   # weekdays 12:00 UTC (7:00 AM New York in winter)
+  workflow_dispatch:          # "Run workflow" button in the Actions tab
+
+permissions:
+  contents: write
+
+concurrency:
+  group: agents-run
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run the employees
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          AGENT_MODEL: ${{ vars.AGENT_MODEL }}
+        run: node scripts/run-agents.mjs
+      - name: Publish results
+        run: |
+          git config user.name "Northstar AI employees"
+          git config user.email "agents@users.noreply.github.com"
+          git add data/agents-run.json
+          git diff --cached --quiet || (git commit -m "AI employees: daily run $(date -u +%F)" && git push)

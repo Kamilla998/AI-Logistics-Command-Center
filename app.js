@@ -443,15 +443,18 @@ const AGENT_STATES = {
   "idle":          ["IDLE",          "status-transit",   "No recent runs"],
   "attention":     ["NEEDS YOU",     "status-delayed",   "Needs attention"],
   "paused":        ["PAUSED",        "status-pending",   "Paused by you"],
+  "ready":         ["READY",         "status-delivered", "Ready"],
   "not-installed": ["NOT INSTALLED", "status-pending",   "Not installed"]
 };
 
 let agentData = null;
+let runData = null;
 
 function agentFallback() {
-  return agents.map(a => ({
-    slug: a[1].toLowerCase().replace(/[^a-z]+/g, "-"),
-    name: a[1], role: a[2], state: "not-installed", last_activity: null, runs_7d: 0, routines: [],
+  const slugs = ["chief-of-staff","gtm-engineer","seo-employee","web-dev-employee","social-media-employee","ad-manager-employee","sales-employee","customer-satisfaction-employee"];
+  return agents.map((a, i) => ({
+    slug: slugs[i],
+    name: a[1], role: a[2], state: window.__liveAgents ? "ready" : "not-installed", last_activity: null, runs_7d: 0, routines: [],
     _icon: a[0], _category: a[3]
   }));
 }
@@ -487,6 +490,13 @@ async function loadAgentData() {
   } catch (error) {
     agentData = null;
   }
+  try {
+    const r = await fetch(`data/agents-run.json?t=${Date.now()}`, { cache: "no-store" });
+    runData = r.ok ? await r.json() : null;
+    if (runData && !runData.employees) runData = null;
+  } catch (error) {
+    runData = null;
+  }
   renderAgents();
   renderAgentBrief();
 }
@@ -494,7 +504,14 @@ async function loadAgentData() {
 function renderAgents() {
   const mini = $("#agentMiniList");
   const grid = $("#agentGrid");
-  const list = agentData ? agentData.employees : agentFallback();
+  let list = agentData ? agentData.employees : agentFallback();
+  if (runData && !agentData) {
+    list = list.map(e => {
+      const r = runData.employees[e.slug];
+      if (!r) return e;
+      return { ...e, state: r.status === "ok" ? "active" : "attention", last_activity: r.at, hasWork: r.status === "ok" };
+    });
+  }
 
   const cards = list.map(e => {
     const meta = AGENT_META[e.slug] || [e._icon || "•", e._category || "Agent", e.role];
@@ -535,9 +552,11 @@ function renderAgents() {
         <h3>${escapeHTML(e.name)}</h3>
         <p>${escapeHTML(meta[2] || e.role)}</p>
         ${e.routines.length ? `<div class="routine-dots">${routines}</div>` : ""}
+        ${e.hasWork ? `<button class="btn btn-primary agent-run" data-view-agent="${escapeHTML(e.slug)}">View latest work</button>` : ""}
+        ${e.state === "ready" ? `<button class="btn btn-primary agent-run" data-run-agent="${escapeHTML(e.slug)}">▶ Give a task</button>` : ""}
         <div class="agent-card-foot">
           <span>${escapeHTML(meta[1])}${e.version ? " · v" + escapeHTML(e.version) : ""}</span>
-          <b>${e.state === "not-installed" ? "Not installed" : `${live}/${e.routines.length} routines · ${escapeHTML(timeAgo(e.last_activity))}`}</b>
+          <b>${e.hasWork ? "Last run " + escapeHTML(timeAgo(e.last_activity)) : e.state === "ready" ? "Runs in this page" : e.state === "not-installed" ? "Not installed" : `${live}/${e.routines.length} routines · ${escapeHTML(timeAgo(e.last_activity))}`}</b>
         </div>
       </article>`;
     }).join("");
@@ -566,6 +585,33 @@ function renderAgentStatusBar() {
   const progress = $("#agentsProgress");
   if (progress) progress.style.width = `${Math.round((connected / total) * 100)}%`;
 
+  if (!agentData && runData) {
+    const ok = Object.values(runData.employees).filter(r => r.status === "ok").length;
+    const n = Object.keys(runData.employees).length;
+    const stale = Date.now() - new Date(runData.generated_at).getTime() > 4 * 24 * 3600 * 1000;
+    if (progress) progress.style.width = `${Math.round((ok / Math.max(n, 1)) * 100)}%`;
+    setText("#agentsSystemState", `${ok}/${n} working`);
+    setText("#agentsSystemNote", `Last run ${timeAgo(runData.generated_at)}`);
+    setText("#agentNoteTitle", ok === n ? "Your AI team is working" : "Some employees need a look");
+    setText("#agentNoteText", `Last run ${timeAgo(runData.generated_at)}`);
+    setText("#agentsNoticeTitle", stale ? "Employees have not run for several days" : "Your AI team is working");
+    setText("#agentsNoticeText", "Each employee reviews your loads and drivers on a schedule and prepares drafts. Nothing is sent, posted, booked or paid without your approval.");
+    setText("#agentsFooter", `Last run ${timeAgo(runData.generated_at)} · drafts held for your approval`);
+    setPill("#agentsPill", stale ? "STALE" : ok === n ? "WORKING" : "NEEDS ATTENTION", stale || ok !== n ? "status-delayed" : "status-delivered");
+    return;
+  }
+  if (!agentData && window.__liveAgents) {
+    if (progress) progress.style.width = "100%";
+    setText("#agentsSystemState", "8/8 ready");
+    setText("#agentsSystemNote", "Employees are ready. Drafts only.");
+    setText("#agentNoteTitle", "Your AI team is ready");
+    setText("#agentNoteText", "Open AI employees and give any of them a task.");
+    setText("#agentsNoticeTitle", "Eight employees are ready");
+    setText("#agentsNoticeText", "Each one works from your current loads and drivers and returns a draft. Nothing is sent, posted, booked or paid: you stay in control.");
+    setPill("#agentsPill", "READY", "status-delivered");
+    setText("#agentsFooter", "Employees ready · drafts only");
+    return;
+  }
   if (!agentData || !connected) {
     setText("#agentsSystemState", "Not connected");
     setText("#agentsSystemNote", "Connect your agents to enable live operations.");
@@ -613,6 +659,19 @@ function briefToHTML(md) {
 
 function renderAgentBrief() {
   const report = $("#reportHistory");
+  if (report && runData && runData.reports && runData.reports.length && !agentData?.brief) {
+    report.className = "brief-body";
+    report.innerHTML = runData.reports.map(r => `
+      <div class="queue-item">
+        <b>Chief of Staff · daily report · ${escapeHTML(r.date)}</b>
+        <div class="brief-md">${briefToHTML(r.markdown)}</div>
+        <span class="status-pill status-delivered">AI GENERATED · DRAFT</span>
+      </div>`).join("");
+    setPill("#reportsPill", "LIVE", "status-delivered");
+    setText("#reportsNoticeTitle", "Daily reports are running");
+    setText("#reportsNoticeText", "The Chief of Staff compiles a report from all employees every weekday morning.");
+    return;
+  }
   const brief = agentData?.brief;
   if (!report || !brief || !brief.markdown) return;
   report.className = "brief-body";
@@ -626,6 +685,21 @@ function renderAgentBrief() {
   setText("#reportsNoticeTitle", "Reporting pipeline connected");
   setText("#reportsNoticeText", "The Chief of Staff writes this brief on your computer each weekday morning; the sync script publishes it here.");
 }
+
+document.addEventListener("click", event => {
+  const btn = event.target.closest("[data-view-agent]");
+  if (!btn || !runData) return;
+  const r = runData.employees[btn.dataset.viewAgent];
+  const grid = $("#agentGrid");
+  if (!r || !grid) return;
+  let p = $("#agentWorkPanel");
+  if (!p) { p = document.createElement("article"); p.id = "agentWorkPanel"; p.className = "panel live-panel"; grid.after(p); }
+  p.innerHTML = `
+    <div class="panel-header"><div><h2>${escapeHTML(r.name)}</h2><p>Task: ${escapeHTML(r.task)}</p></div>
+      <span class="status-pill status-pending">DRAFT · ${escapeHTML(timeAgo(r.at))}</span></div>
+    <div class="brief-md">${briefToHTML(r.output)}</div>`;
+  p.scrollIntoView({ behavior: "smooth", block: "nearest" });
+});
 
 /* ---------- DISPATCH QUEUE ---------- */
 
