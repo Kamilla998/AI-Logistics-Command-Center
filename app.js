@@ -417,40 +417,214 @@ function renderDrivers(query = "") {
 }
 
 /* ---------- AI EMPLOYEES ---------- */
+/*
+ * Live status comes from data/agents.json, written by tools/sync-agents.mjs on the
+ * computer where the AI Employees (markfulton/ai-employees) run. The page only reads
+ * it: agents never take actions from this dashboard.
+ */
+
+const AGENT_DATA_URL = "data/agents.json";
+const AGENT_REFRESH_MS = 5 * 60 * 1000;
+
+const AGENT_META = {
+  "chief-of-staff":                 ["✧", "Operations",  "Watches every agent, ages faults, writes the morning brief."],
+  "gtm-engineer":                   ["↗", "Growth",      "Launches, growth experiments and go-to-market tasks."],
+  "seo-employee":                   ["⌕", "Marketing",   "Search and answer-engine content for shippers looking for carriers."],
+  "web-dev-employee":               ["⌘", "Engineering", "Keeps this site and your web pages healthy and fixed."],
+  "social-media-employee":          ["◎", "Marketing",   "Drafts posts and distribution for your logistics brand."],
+  "ad-manager-employee":            ["$", "Marketing",   "Watches ad spend and tracking; spend stays held for you."],
+  "sales-employee":                 ["⇧", "Sales",       "Finds shippers and brokers, drafts outreach for your click."],
+  "customer-satisfaction-employee": ["♡", "Support",     "Triages customer requests and drafts replies."]
+};
+
+const AGENT_STATES = {
+  "active":        ["ACTIVE",        "status-delivered", "Running"],
+  "installed":     ["INSTALLED",     "status-transit",   "Waiting for first run"],
+  "idle":          ["IDLE",          "status-transit",   "No recent runs"],
+  "attention":     ["NEEDS YOU",     "status-delayed",   "Needs attention"],
+  "paused":        ["PAUSED",        "status-pending",   "Paused by you"],
+  "not-installed": ["NOT INSTALLED", "status-pending",   "Not installed"]
+};
+
+let agentData = null;
+
+function agentFallback() {
+  return agents.map(a => ({
+    slug: a[1].toLowerCase().replace(/[^a-z]+/g, "-"),
+    name: a[1], role: a[2], state: "not-installed", last_activity: null, runs_7d: 0, routines: [],
+    _icon: a[0], _category: a[3]
+  }));
+}
+
+function timeAgo(iso) {
+  if (!iso) return "never";
+  const diff = Date.now() - new Date(iso).getTime();
+  if (!isFinite(diff)) return "—";
+  const m = Math.round(diff / 60000);
+  if (m < 1) return "just now";
+  if (m < 60) return `${m} min ago`;
+  const h = Math.round(m / 60);
+  if (h < 48) return `${h} h ago`;
+  return `${Math.round(h / 24)} d ago`;
+}
+
+function setText(sel, text) { const el = $(sel); if (el) el.textContent = text; }
+
+function setPill(sel, label, cls) {
+  const el = $(sel);
+  if (!el) return;
+  el.className = `status-pill ${cls}`;
+  el.textContent = label;
+}
+
+async function loadAgentData() {
+  try {
+    const res = await fetch(`${AGENT_DATA_URL}?t=${Date.now()}`, { cache: "no-store" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    if (!data || !Array.isArray(data.employees)) throw new Error("bad shape");
+    agentData = data;
+  } catch (error) {
+    agentData = null;
+  }
+  renderAgents();
+  renderAgentBrief();
+}
 
 function renderAgents() {
   const mini = $("#agentMiniList");
   const grid = $("#agentGrid");
+  const list = agentData ? agentData.employees : agentFallback();
+
+  const cards = list.map(e => {
+    const meta = AGENT_META[e.slug] || [e._icon || "•", e._category || "Agent", e.role];
+    const st = AGENT_STATES[e.state] || AGENT_STATES["not-installed"];
+    const live = e.routines.filter(r => !r.paused).length;
+    return { e, meta, st, live };
+  });
 
   if (mini) {
-    mini.innerHTML = agents.slice(0, 4).map(agent => `
+    const order = ["attention", "active", "installed", "idle", "paused", "not-installed"];
+    const top = [...cards].sort((a, b) => order.indexOf(a.e.state) - order.indexOf(b.e.state)).slice(0, 4);
+    mini.innerHTML = top.map(({ e, meta, st }) => `
       <div class="agent-mini">
-        <span class="agent-avatar">${agent[0]}</span>
+        <span class="agent-avatar">${escapeHTML(meta[0])}</span>
         <div>
-          <b>${agent[1]}</b>
-          <small>${agent[2]}</small>
+          <b>${escapeHTML(e.name)}</b>
+          <small>${e.last_activity ? "Last run " + escapeHTML(timeAgo(e.last_activity)) : escapeHTML(meta[2] || e.role)}</small>
         </div>
-        <span class="agent-state">Setup</span>
+        <span class="agent-state agent-state-${escapeHTML(e.state)}">${escapeHTML(st[2])}</span>
       </div>
     `).join("");
   }
 
   if (grid) {
-    grid.innerHTML = agents.map(agent => `
-      <article class="agent-card">
+    grid.innerHTML = cards.map(({ e, meta, st, live }) => {
+      const routines = e.routines.slice(0, 8).map(r => {
+        const bad = ["failed", "blocked-login", "blocked-browser-busy"].includes(r.last_status) || /stopped/.test(r.state || "");
+        const cls = r.paused ? "paused" : bad ? "bad" : r.last_status === "ok" ? "ok" : r.last_status ? "warn" : "none";
+        const tip = `${r.id} · ${r.paused ? "paused" : (r.state || r.last_status || "no runs yet")} · ${timeAgo(r.last_run)}`;
+        return `<i class="routine-dot routine-${cls}" title="${escapeHTML(tip)}"></i>`;
+      }).join("");
+      return `
+      <article class="agent-card agent-${escapeHTML(e.state)}">
         <div class="agent-card-top">
-          <span class="agent-avatar">${agent[0]}</span>
-          <span class="status-pill status-pending">SETUP</span>
+          <span class="agent-avatar">${escapeHTML(meta[0])}</span>
+          <span class="status-pill ${st[1]}">${escapeHTML(st[0])}</span>
         </div>
-        <h3>${agent[1]}</h3>
-        <p>${agent[2]}</p>
+        <h3>${escapeHTML(e.name)}</h3>
+        <p>${escapeHTML(meta[2] || e.role)}</p>
+        ${e.routines.length ? `<div class="routine-dots">${routines}</div>` : ""}
         <div class="agent-card-foot">
-          <span>${agent[3]}</span>
-          <b>Not connected</b>
+          <span>${escapeHTML(meta[1])}${e.version ? " · v" + escapeHTML(e.version) : ""}</span>
+          <b>${e.state === "not-installed" ? "Not installed" : `${live}/${e.routines.length} routines · ${escapeHTML(timeAgo(e.last_activity))}`}</b>
         </div>
-      </article>
-    `).join("");
+      </article>`;
+    }).join("");
   }
+
+  renderAgentFaults();
+  renderAgentStatusBar();
+}
+
+function renderAgentFaults() {
+  const box = $("#agentFaults");
+  if (!box) return;
+  const faults = agentData?.faults || [];
+  if (!faults.length) { box.innerHTML = ""; return; }
+  box.innerHTML = `
+    <div class="notice notice-warn"><span>!</span><div>
+      <b>${faults.length} open fault${faults.length > 1 ? "s" : ""} reported by the Chief of Staff</b>
+      ${faults.map(f => `<p>${escapeHTML(f.employee)} · ${escapeHTML(f.routine)} · ${escapeHTML(f.class.replace(/-/g, " "))} · open since ${escapeHTML(f.first_seen || "—")}</p>`).join("")}
+    </div></div>`;
+}
+
+function renderAgentStatusBar() {
+  const total = agentData?.total || 8;
+  const connected = agentData?.connected || 0;
+  const attention = agentData ? agentData.employees.filter(e => e.state === "attention").length : 0;
+  const progress = $("#agentsProgress");
+  if (progress) progress.style.width = `${Math.round((connected / total) * 100)}%`;
+
+  if (!agentData || !connected) {
+    setText("#agentsSystemState", "Not connected");
+    setText("#agentsSystemNote", "Connect your agents to enable live operations.");
+    setPill("#agentsPill", "NOT CONNECTED", "status-pending");
+    return;
+  }
+
+  const synced = `Last sync ${timeAgo(agentData.generated_at)}`;
+  setText("#agentsSystemState", `${connected}/${total} connected`);
+  setText("#agentsSystemNote", synced);
+  setText("#agentsFooter", `${synced} · actions stay held for your final click`);
+  setText("#agentNoteTitle", attention ? `${attention} agent${attention > 1 ? "s" : ""} need${attention > 1 ? "" : "s"} you` : "Your AI team is connected");
+  setText("#agentNoteText", `${connected} of ${total} employees installed · ${synced.toLowerCase()}`);
+  setText("#agentsNoticeTitle", attention ? "Some agents need your attention" : "Agents are running on your computer");
+  setText("#agentsNoticeText", "This page mirrors the status your agents write locally. To change what they do, edit their folders (SCHEDULE.md, RELEASES.md, PAUSED) — nothing on this page sends, posts or spends.");
+  if (attention) setPill("#agentsPill", "NEEDS ATTENTION", "status-delayed");
+  else setPill("#agentsPill", connected === total ? "CONNECTED" : `${connected}/${total} CONNECTED`, "status-delivered");
+
+  const stale = Date.now() - new Date(agentData.generated_at).getTime() > 2 * 24 * 3600 * 1000;
+  if (stale) {
+    setPill("#agentsPill", "SYNC STALE", "status-delayed");
+    setText("#agentsNoticeTitle", "Status has not synced for more than two days");
+  }
+}
+
+function briefToHTML(md) {
+  const lines = String(md).split(/\r?\n/);
+  let html = "", inList = false;
+  const inline = t => escapeHTML(t)
+    .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
+    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+  for (const raw of lines) {
+    const line = raw.trimEnd();
+    const li = line.match(/^\s*[-*]\s+(.*)$/);
+    if (li) { if (!inList) { html += "<ul>"; inList = true; } html += `<li>${inline(li[1])}</li>`; continue; }
+    if (inList) { html += "</ul>"; inList = false; }
+    const h = line.match(/^(#{1,3})\s+(.*)$/);
+    if (h) html += `<h${h[1].length + 2}>${inline(h[2])}</h${h[1].length + 2}>`;
+    else if (line.trim()) html += `<p>${inline(line)}</p>`;
+  }
+  if (inList) html += "</ul>";
+  return html;
+}
+
+function renderAgentBrief() {
+  const report = $("#reportHistory");
+  const brief = agentData?.brief;
+  if (!report || !brief || !brief.markdown) return;
+  report.className = "brief-body";
+  report.innerHTML = `
+    <div class="queue-item">
+      <b>Chief of Staff · morning brief · ${escapeHTML(brief.generated_on || "")}</b>
+      <div class="brief-md">${briefToHTML(brief.markdown)}</div>
+      <span class="status-pill status-delivered">SYNCED ${escapeHTML(timeAgo(agentData.generated_at).toUpperCase())}</span>
+    </div>`;
+  setPill("#reportsPill", "LIVE", "status-delivered");
+  setText("#reportsNoticeTitle", "Reporting pipeline connected");
+  setText("#reportsNoticeText", "The Chief of Staff writes this brief on your computer each weekday morning; the sync script publishes it here.");
 }
 
 /* ---------- DISPATCH QUEUE ---------- */
@@ -631,6 +805,8 @@ function setup() {
 
   renderDrivers();
   renderAgents();
+  loadAgentData();
+  setInterval(loadAgentData, AGENT_REFRESH_MS);
   refreshAll();
 
   navigateFromHash();

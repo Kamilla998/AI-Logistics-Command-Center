@@ -1,0 +1,5 @@
+@echo off
+rem Copy to tools\sync-agents.cmd and fix the two paths below.
+rem Publishes the status of your AI Employees to the dashboard (data/agents.json).
+cd /d D:\AgentOps\site
+"C:\Program Files\nodejs\node.exe" tools\sync-agents.mjs --root D:\AgentOps --push >> tools\sync.log 2>&1
