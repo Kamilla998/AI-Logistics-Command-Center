@@ -4,7 +4,7 @@
  * Runs on a schedule in GitHub Actions (.github/workflows/agents.yml). Node 18+, no dependencies.
  *
  * Secrets (GitHub: Settings > Secrets and variables > Actions), one of:
- *   ANTHROPIC_API_KEY   or   OPENAI_API_KEY
+ *   GEMINI_API_KEY (free tier at aistudio.google.com/apikey), ANTHROPIC_API_KEY, or OPENAI_API_KEY
  * Optional variable: AGENT_MODEL (otherwise a sensible default for the provider).
  *
  * Employees only draft and recommend. Nothing is sent, posted, booked or paid.
@@ -42,21 +42,27 @@ const CHIEF = { slug: "chief-of-staff", name: "Chief of Staff", role: "Chief of 
 
 /* ---------- model call ---------- */
 
-const provider = process.env.ANTHROPIC_API_KEY ? "anthropic" : process.env.OPENAI_API_KEY ? "openai" : null;
-if (!provider) { console.error("Set ANTHROPIC_API_KEY or OPENAI_API_KEY as a GitHub Actions secret."); process.exit(2); }
+const provider = process.env.GEMINI_API_KEY ? "gemini" : process.env.ANTHROPIC_API_KEY ? "anthropic" : process.env.OPENAI_API_KEY ? "openai" : null;
+if (!provider) { console.error("Set GEMINI_API_KEY, ANTHROPIC_API_KEY or OPENAI_API_KEY as a GitHub Actions secret."); process.exit(2); }
+const DELAY = Number(process.env.AGENT_DELAY_MS || (provider === "gemini" ? 7000 : 0));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 async function ask(prompt) {
-  const model = process.env.AGENT_MODEL || (provider === "anthropic" ? "claude-sonnet-5-5" : "gpt-4o-mini");
+  const model = process.env.AGENT_MODEL || (provider === "anthropic" ? "claude-sonnet-5-5" : provider === "gemini" ? "gemini-2.5-flash" : "gpt-4o-mini");
+  const chatUrl = provider === "gemini"
+    ? `${process.env.GEMINI_BASE_URL || "https://generativelanguage.googleapis.com"}/v1beta/openai/chat/completions`
+    : `${process.env.OPENAI_BASE_URL || "https://api.openai.com"}/v1/chat/completions`;
+  const key = provider === "gemini" ? process.env.GEMINI_API_KEY : process.env.OPENAI_API_KEY;
   const res = provider === "anthropic"
     ? await fetch(`${process.env.ANTHROPIC_BASE_URL || "https://api.anthropic.com"}/v1/messages`, {
         method: "POST",
         headers: { "content-type": "application/json", "x-api-key": process.env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01" },
         body: JSON.stringify({ model, max_tokens: 1800, messages: [{ role: "user", content: prompt }] })
       })
-    : await fetch(`${process.env.OPENAI_BASE_URL || "https://api.openai.com"}/v1/chat/completions`, {
+    : await fetch(chatUrl, {
         method: "POST",
-        headers: { "content-type": "application/json", authorization: `Bearer ${process.env.OPENAI_API_KEY}` },
-        body: JSON.stringify({ model, max_tokens: 1800, messages: [{ role: "user", content: prompt }] })
+        headers: { "content-type": "application/json", authorization: `Bearer ${key}` },
+        body: JSON.stringify({ model, max_tokens: 4000, messages: [{ role: "user", content: prompt }] })
       });
   if (!res.ok) throw new Error(`model API ${res.status}`);
   const j = await res.json();
@@ -69,8 +75,8 @@ async function work(e, data, extra = "") {
   const prompt = `${RULES}\n\nYour role: ${e.role}\n\nTask:\n${e.task}\n${extra}\nCurrent operations data (JSON):\n${JSON.stringify(data)}`;
   let lastErr;
   for (let i = 0; i < 3; i++) {
-    try { return { status: "ok", output: await ask(prompt) }; }
-    catch (err) { lastErr = err; await new Promise(r => setTimeout(r, 4000 * (i + 1))); }
+    try { const output = await ask(prompt); await sleep(DELAY); return { status: "ok", output }; }
+    catch (err) { lastErr = err; await sleep(15000 * (i + 1)); }
   }
   console.error(`${e.slug}: ${lastErr.message}`);
   return { status: "failed", output: "" };
