@@ -52,11 +52,13 @@ const GEMINI_MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-3.6-
 const models = process.env.AGENT_MODEL ? [process.env.AGENT_MODEL]
   : provider === "gemini" ? GEMINI_MODELS : [provider === "anthropic" ? "claude-sonnet-5-5" : "gpt-4o-mini"];
 let modelIdx = 0;
+let noReasoning = false;
 
 async function ask(prompt) {
   for (;;) {
     try { return await askOnce(prompt, models[modelIdx]); }
     catch (err) {
+      if (err.status === 400 && provider === "gemini" && !noReasoning) { console.error("retrying without reasoning_effort"); noReasoning = true; continue; }
       if (err.status === 404 && modelIdx < models.length - 1) { console.error(`model ${models[modelIdx]} unavailable, trying ${models[modelIdx + 1]}`); modelIdx++; continue; }
       throw err;
     }
@@ -77,7 +79,7 @@ async function askOnce(prompt, model) {
     : await fetch(chatUrl, {
         method: "POST",
         headers: { "content-type": "application/json", authorization: `Bearer ${key}` },
-        body: JSON.stringify({ model, max_tokens: 4000, messages: [{ role: "user", content: prompt }] })
+        body: JSON.stringify({ model, max_tokens: 8000, ...(provider === "gemini" && !noReasoning ? { reasoning_effort: "low" } : {}), messages: [{ role: "user", content: prompt }] })
       });
   if (!res.ok) {
     const body = (await res.text().catch(() => "")).replace(/\s+/g, " ").slice(0, 300);
@@ -94,9 +96,9 @@ async function askOnce(prompt, model) {
 async function work(e, data, extra = "") {
   const prompt = `${RULES}\n\nYour role: ${e.role}\n\nTask:\n${e.task}\n${extra}\nCurrent operations data (JSON):\n${JSON.stringify(data)}`;
   let lastErr;
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < 5; i++) {
     try { const output = await ask(prompt); await sleep(DELAY); return { status: "ok", output }; }
-    catch (err) { lastErr = err; if ([400, 401, 403, 404].includes(err.status)) break; await sleep(15000 * (i + 1)); }
+    catch (err) { lastErr = err; if ([400, 401, 403, 404].includes(err.status)) break; await sleep(20000 * (i + 1)); }
   }
   console.error(`${e.slug}: ${lastErr.message}`);
   return { status: "failed", output: "" };
@@ -109,14 +111,19 @@ const data = { today: new Date().toISOString().slice(0, 10), loads: ops.loads, d
 const prev = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, "utf8")) : { reports: [] };
 
 const results = {};
-for (const e of EMPLOYEES) {
+const prevToday = slug => { const p = prev.employees?.[slug]; return p && p.status === "ok" && String(p.at).slice(0, 10) === data.today ? p : null; };
+async function runEmployee(e) {
   const r = await work(e, data);
+  if (r.status !== "ok" && prevToday(e.slug)) { results[e.slug] = prevToday(e.slug); console.log(`${e.slug}: failed, kept earlier result from today`); return; }
   results[e.slug] = { name: e.name, task: e.task, ...r, at: new Date().toISOString() };
   console.log(`${e.slug}: ${r.status}`);
 }
+for (const e of EMPLOYEES) await runEmployee(e);
+for (const e of EMPLOYEES.filter(e => results[e.slug].status !== "ok")) { console.log(`second try: ${e.slug}`); await sleep(30000); await runEmployee(e); }
 
 const digest = EMPLOYEES.map(e => `## ${e.name}\n${(results[e.slug].output || "(no output today)").slice(0, 1200)}`).join("\n\n");
-const chief = await work(CHIEF, data, `\nWhat the other employees produced today:\n${digest}\n`);
+let chief = await work(CHIEF, data, `\nWhat the other employees produced today:\n${digest}\n`);
+if (chief.status !== "ok") { await sleep(30000); chief = await work(CHIEF, data, `\nWhat the other employees produced today:\n${digest}\n`); }
 results[CHIEF.slug] = { name: CHIEF.name, task: CHIEF.task, ...chief, at: new Date().toISOString() };
 console.log(`${CHIEF.slug}: ${chief.status}`);
 
