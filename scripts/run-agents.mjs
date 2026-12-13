@@ -48,16 +48,23 @@ const DELAY = Number(process.env.AGENT_DELAY_MS || (provider === "gemini" ? 7000
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 // Gemini: if a model is unavailable (404) the next one is tried and remembered.
-const GEMINI_MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-3.1-flash-lite"];
+const GEMINI_MODELS = ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3.1-flash-lite", "gemini-3.6-flash"];
 const models = process.env.AGENT_MODEL ? [process.env.AGENT_MODEL]
   : provider === "gemini" ? GEMINI_MODELS : [provider === "anthropic" ? "claude-sonnet-5-5" : "gpt-4o-mini"];
 let modelIdx = 0;
 let noReasoning = false;
 
+let quotaDead = false;
 async function ask(prompt) {
+  let waited = false;
   for (;;) {
     try { return await askOnce(prompt, models[modelIdx]); }
     catch (err) {
+      if (err.status === 429) {
+        if (modelIdx < models.length - 1) { console.error(`model ${models[modelIdx]} over quota, trying ${models[modelIdx + 1]}`); modelIdx++; continue; }
+        if (!waited) { waited = true; console.error("over quota on every model, waiting 65s once"); await sleep(Number(process.env.QUOTA_WAIT_MS||65000)); continue; }
+        err.exhausted = true; throw err;
+      }
       if (err.status === 400 && provider === "gemini" && !noReasoning) { console.error("retrying without reasoning_effort"); noReasoning = true; continue; }
       if (err.status === 404 && modelIdx < models.length - 1) { console.error(`model ${models[modelIdx]} unavailable, trying ${models[modelIdx + 1]}`); modelIdx++; continue; }
       throw err;
@@ -98,7 +105,7 @@ async function work(e, data, extra = "") {
   let lastErr;
   for (let i = 0; i < 5; i++) {
     try { const output = await ask(prompt); await sleep(DELAY); return { status: "ok", output }; }
-    catch (err) { lastErr = err; if ([400, 401, 403, 404].includes(err.status)) break; await sleep(20000 * (i + 1)); }
+    catch (err) { lastErr = err; if (err.exhausted) { quotaDead = true; break; } if ([400, 401, 403, 404].includes(err.status)) break; await sleep(20000 * (i + 1)); }
   }
   console.error(`${e.slug}: ${lastErr.message}`);
   return { status: "failed", output: "" };
@@ -113,20 +120,21 @@ const prev = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, "utf8")) : { r
 const results = {};
 const prevToday = slug => { const p = prev.employees?.[slug]; return p && p.status === "ok" && String(p.at).slice(0, 10) === data.today ? p : null; };
 async function runEmployee(e) {
-  const r = await work(e, data);
+  const r = quotaDead ? { status: "failed", output: "" } : await work(e, data);
   if (r.status !== "ok" && prevToday(e.slug)) { results[e.slug] = prevToday(e.slug); console.log(`${e.slug}: failed, kept earlier result from today`); return; }
   results[e.slug] = { name: e.name, task: e.task, ...r, at: new Date().toISOString() };
   console.log(`${e.slug}: ${r.status}`);
 }
 for (const e of EMPLOYEES) await runEmployee(e);
-for (const e of EMPLOYEES.filter(e => results[e.slug].status !== "ok")) { console.log(`second try: ${e.slug}`); await sleep(30000); await runEmployee(e); }
+for (const e of EMPLOYEES.filter(e => results[e.slug].status !== "ok" && !quotaDead)) { console.log(`second try: ${e.slug}`); await sleep(30000); await runEmployee(e); }
 
 const digest = EMPLOYEES.map(e => `## ${e.name}\n${(results[e.slug].output || "(no output today)").slice(0, 1200)}`).join("\n\n");
-let chief = await work(CHIEF, data, `\nWhat the other employees produced today:\n${digest}\n`);
-if (chief.status !== "ok") { await sleep(30000); chief = await work(CHIEF, data, `\nWhat the other employees produced today:\n${digest}\n`); }
+let chief = quotaDead ? { status: "failed", output: "" } : await work(CHIEF, data, `\nWhat the other employees produced today:\n${digest}\n`);
+if (chief.status !== "ok" && !quotaDead) { await sleep(30000); chief = await work(CHIEF, data, `\nWhat the other employees produced today:\n${digest}\n`); }
 results[CHIEF.slug] = { name: CHIEF.name, task: CHIEF.task, ...chief, at: new Date().toISOString() };
 console.log(`${CHIEF.slug}: ${chief.status}`);
 
+if (quotaDead) console.error("The free quota is used up for today. Results are kept from earlier runs; try again tomorrow.");
 if (!Object.values(results).some(r => r.status === "ok")) { console.error("No employee produced output; keeping the previous file."); process.exit(1); }
 
 const reports = [...(prev.reports || [])];
