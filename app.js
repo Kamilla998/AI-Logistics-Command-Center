@@ -4,17 +4,27 @@
    PHASE 1 — LOAD MANAGEMENT
    ========================================= */
 
-const STORAGE_KEY = "northstar_loads_v2";
+const STORAGE_KEY = "northstar_loads_v3";
 
 const initialLoads = [
-  {id:"LD-28491",origin:"Los Angeles, CA",destination:"Dallas, TX",driver:"Marcus Johnson",pickup:"2026-11-21",delivery:"2026-11-22",status:"In Transit",rate:2850},
-  {id:"LD-28490",origin:"Chicago, IL",destination:"Atlanta, GA",driver:"Sarah Williams",pickup:"2026-11-20",delivery:"2026-11-21",status:"Delivered",rate:1940},
-  {id:"LD-28489",origin:"Houston, TX",destination:"Phoenix, AZ",driver:"David Chen",pickup:"2026-11-21",delivery:"2026-11-23",status:"In Transit",rate:3120},
-  {id:"LD-28488",origin:"New York, NY",destination:"Boston, MA",driver:"James Miller",pickup:"2026-11-21",delivery:"2026-11-21",status:"Delayed",rate:980},
-  {id:"LD-28487",origin:"Miami, FL",destination:"Orlando, FL",driver:"Olivia Brown",pickup:"2026-11-20",delivery:"2026-11-20",status:"Delivered",rate:760},
-  {id:"LD-28486",origin:"Denver, CO",destination:"Kansas City, MO",driver:"Noah Davis",pickup:"2026-11-22",delivery:"2026-11-23",status:"Pending",rate:1680},
-  {id:"LD-28485",origin:"Seattle, WA",destination:"Portland, OR",driver:"Ethan Wilson",pickup:"2026-11-21",delivery:"2026-11-21",status:"In Transit",rate:890},
-  {id:"LD-28484",origin:"Nashville, TN",destination:"Charlotte, NC",driver:"Ava Martinez",pickup:"2026-11-20",delivery:"2026-11-21",status:"Delivered",rate:1320}
+  {id:"LD-28491",origin:"Los Angeles, CA",destination:"Dallas, TX",driver:"Marcus Johnson",pickup:"2026-12-11",delivery:"2026-12-14",status:"In Transit",rate:2850},
+  {id:"LD-28490",origin:"Chicago, IL",destination:"Atlanta, GA",driver:"Sarah Williams",pickup:"2026-12-10",delivery:"2026-12-11",status:"Delivered",rate:1940},
+  {id:"LD-28489",origin:"Houston, TX",destination:"Phoenix, AZ",driver:"David Chen",pickup:"2026-12-12",delivery:"2026-12-14",status:"In Transit",rate:3120},
+  {id:"LD-28488",origin:"New York, NY",destination:"Boston, MA",driver:"James Miller",pickup:"2026-12-12",delivery:"2026-12-12",status:"Delayed",rate:980},
+  {id:"LD-28487",origin:"Miami, FL",destination:"Orlando, FL",driver:"Olivia Brown",pickup:"2026-12-11",delivery:"2026-12-11",status:"Delivered",rate:760},
+  {id:"LD-28486",origin:"Denver, CO",destination:"Kansas City, MO",driver:"Noah Davis",pickup:"2026-12-14",delivery:"2026-12-15",status:"Pending",rate:1680},
+  {id:"LD-28485",origin:"Seattle, WA",destination:"Portland, OR",driver:"Ethan Wilson",pickup:"2026-12-13",delivery:"2026-12-13",status:"In Transit",rate:890},
+  {id:"LD-28484",origin:"Nashville, TN",destination:"Charlotte, NC",driver:"Ava Martinez",pickup:"2026-12-11",delivery:"2026-12-12",status:"Delivered",rate:1320},
+  {id:"LD-28483",origin:"Dallas, TX",destination:"Houston, TX",driver:"Marcus Johnson",pickup:"2026-12-08",delivery:"2026-12-09",status:"Delivered",rate:780},
+  {id:"LD-28482",origin:"Phoenix, AZ",destination:"Los Angeles, CA",driver:"David Chen",pickup:"2026-12-08",delivery:"2026-12-09",status:"Delivered",rate:1150},
+  {id:"LD-28481",origin:"Atlanta, GA",destination:"Miami, FL",driver:"Sarah Williams",pickup:"2026-12-08",delivery:"2026-12-10",status:"Delivered",rate:1720},
+  {id:"LD-28480",origin:"Boston, MA",destination:"New York, NY",driver:"James Miller",pickup:"2026-12-09",delivery:"2026-12-09",status:"Delivered",rate:940},
+  {id:"LD-28479",origin:"Portland, OR",destination:"Seattle, WA",driver:"Ethan Wilson",pickup:"2026-12-09",delivery:"2026-12-09",status:"Delivered",rate:880},
+  {id:"LD-28478",origin:"Charlotte, NC",destination:"Atlanta, GA",driver:"Ava Martinez",pickup:"2026-12-09",delivery:"2026-12-10",status:"Delivered",rate:720},
+  {id:"LD-28477",origin:"Kansas City, MO",destination:"Denver, CO",driver:"Noah Davis",pickup:"2026-12-09",delivery:"2026-12-10",status:"Delivered",rate:1560},
+  {id:"LD-28476",origin:"Chicago, IL",destination:"Nashville, TN",driver:"Sarah Williams",pickup:"2026-12-05",delivery:"2026-12-06",status:"Delivered",rate:1350},
+  {id:"LD-28475",origin:"Houston, TX",destination:"Dallas, TX",driver:"David Chen",pickup:"2026-12-05",delivery:"2026-12-05",status:"Delivered",rate:790},
+  {id:"LD-28474",origin:"Los Angeles, CA",destination:"Phoenix, AZ",driver:"Marcus Johnson",pickup:"2026-12-04",delivery:"2026-12-05",status:"Delivered",rate:1180}
 ];
 
 let loads = loadSavedData();
