@@ -29,7 +29,9 @@ if (tgToken && tgChat) {
       method: "POST", headers: { "content-type": "application/json" },
       body: JSON.stringify({ chat_id: tgChat, text, disable_web_page_preview: true })
     });
-    console.log(`telegram: ${res.ok ? "sent" : "failed " + res.status}`);
+    let why = "";
+    if (!res.ok) { try { why = " - " + String((await res.json()).description || "").slice(0, 160); } catch {} }
+    console.log(`telegram: ${res.ok ? "sent" : "failed " + res.status}${why}`);
     if (!res.ok) failed++;
   } catch { console.error("telegram: network error"); failed++; }
 } else console.log("telegram: skipped (no secrets)");

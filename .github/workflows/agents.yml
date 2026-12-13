@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "0 12 * * 1-5"   # weekdays 12:00 UTC (7:00 AM New York in winter)
   workflow_dispatch:          # "Run workflow" button in the Actions tab
+    inputs:
+      notify_only:
+        description: "Only send Telegram / Google Sheets from the last results (no new run)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -22,6 +27,7 @@ jobs:
         with:
           node-version: 20
       - name: Run the employees
+        if: ${{ !inputs.notify_only }}
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
@@ -29,6 +35,7 @@ jobs:
           AGENT_MODEL: ${{ vars.AGENT_MODEL }}
         run: node scripts/run-agents.mjs
       - name: Publish results
+        if: ${{ !inputs.notify_only }}
         run: |
           git config user.name "Northstar AI employees"
           git config user.email "agents@users.noreply.github.com"
