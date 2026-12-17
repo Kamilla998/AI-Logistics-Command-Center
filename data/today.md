@@ -1,38 +1,35 @@
-# Daily master report 2026-12-16
+# Daily master report 2026-12-17
+
+# Operations Report: December 17, 2026
 
 ## Summary
-* **Active Loads:** 4 (LD-28491, LD-28489, LD-28486, LD-28485)
-* **Delivered Loads:** 13 (LD-28490, LD-28487, LD-28484, LD-28483, LD-28482, LD-28481, LD-28480, LD-28479, LD-28478, LD-28477, LD-28476, LD-28475, LD-28474)
+* **Active Loads:** 4 (LD-28491, LD-28489, LD-28488, LD-28486)
+* **Delivered Loads:** 14
 * **Delayed Loads:** 1 (LD-28488)
-* **Total Revenue:** $22,660 (Delivered: $15,900; Active/Delayed: $6,760)
+* **Total Revenue (from all 18 loads in data):** $23,430
 
 ## Exceptions
-* **LD-28488 (New York to Boston):** Status is Delayed (delivery date 2026-12-12 passed, driver James Miller).
-* **LD-28491 (Los Angeles to Dallas):** Overdue delivery (scheduled 2026-12-14, driver Marcus Johnson).
-* **LD-28489 (Houston to Phoenix):** Overdue delivery (scheduled 2026-12-14, driver David Chen).
-* **LD-28486 (Denver to Kansas City):** Pending status past scheduled delivery (scheduled 2026-12-15, driver Noah Davis).
+* **LD-28488 (James Miller):** Status is "Delayed", delivery date was 2026-12-12, but today is 2026-12-17. Driver location shows New York, NY.
+* **LD-28491 (Marcus Johnson) & LD-28489 (David Chen):** Marked "In Transit" with past delivery dates of 2026-12-14.
 
 ## Driver Availability
-* **Sarah Williams:** Atlanta, GA (Available, 10h 45m hours left)
-* **Olivia Brown:** Orlando, FL (Available, 11h 00m hours left)
-* **Ava Martinez:** Charlotte, NC (Available, 9h 40m hours left)
-* **Marcus Johnson:** Dallas, TX (On route, LD-28491)
-* **David Chen:** El Paso, TX (On route, LD-28489)
-* **James Miller:** New York, NY (Attention, LD-28488)
-* **Noah Davis:** Denver, CO (Assigned, LD-28486)
-* **Ethan Wilson:** Portland, OR (On route, LD-28485)
+* **Sarah Williams:** Available (Atlanta, GA | 10h 45m hours left)
+* **Olivia Brown:** Available (Orlando, FL | 11h 00m hours left)
+* **Ava Martinez:** Available (Charlotte, NC | 9h 40m hours left)
+* **Marcus Johnson:** On route (Dallas, TX | LD-28491)
+* **David Chen:** On route (El Paso, TX | LD-28489)
+* **James Miller:** Attention (New York, NY | LD-28488)
+* **Noah Davis:** Assigned (Denver, CO | LD-28486)
+* **Ethan Wilson:** On route (Portland, OR | LD-28485)
 
-## Employee Work Highlights
-* **GTM Engineer:** Drafted a dedicated lane rate card experiment for Los Angeles to Dallas.
-* **SEO / AEO Employee:** Selected top 3 lanes and drafted structured landing page content.
-* **Web Dev Employee:** Flagged status and date conflicts for overdue in-transit and pending loads.
-* **Social Media Employee:** Drafted mid-week operations and problem-solving LinkedIn updates.
-* **Ad Manager Employee:** Created a Google Ads test plan and keyword strategy for top revenue lanes.
-* **Sales Employee:** Defined the ideal shipper profile and drafted first-touch email templates.
-* **Customer Support:** Identified shipments at risk and drafted proactive customer delay notifications.
+## Employee Updates
+* **GTM Engineer:** Designed a targeted rate-lock campaign for the LA to Dallas lane at $2,850.
+* **SEO / AEO Employee:** Selected top-rate lanes (Houston to Phoenix, LA to Dallas, Chicago to Atlanta) to build SEO landing pages.
+* **Web Dev Employee:** Identified critical status and date conflicts requiring dashboard corrections for past-due "In Transit" loads.
+* **Social Media Employee:** Drafted LinkedIn network updates and operational milestone posts highlighting active cross-country lanes. DRAFT: held for approval
+* **Ad Manager Employee:** Structured a Google Ads test plan focused on the Houston to Phoenix and LA to Dallas high-revenue lanes.
+* **Sales Employee:** Defined the Ideal Shipper Profile (ISP) and drafted first-touch email templates focusing on major regional corridors.
+* **Customer Support:** Flagged delayed and pending shipments (LD-28488 and LD-28486) and drafted proactive customer notification templates. DRAFT: held for approval
 
 ## Decisions Waiting for the Owner
-* **Approval of Rate Card Experiment:** Approve the Los Angeles to Dallas promotional rate card ($2,850) drafted by GTM.
-* **Resolution for Overdue Loads:** Authorize Customer Support to issue delay notifications and Web Dev to force-update statuses for LD-28491, LD-28489, LD-28488, and LD-28486.
-
-DRAFT: held for approval
+* **Assumption:** Authorize Web Dev and Operations to manually override and update the statuses of past-due loads (LD-28491, LD-28489, LD-28488) to reflect true delivery or delay states in the dashboard.
