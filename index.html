@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="agency.css">
 </head>
 <body>
   <div class="app-shell">
@@ -30,6 +31,13 @@
       <nav class="nav">
         <a class="nav-link" href="#agents" data-page="agents"><span class="nav-icon">✧</span> AI employees <span class="live-dot"></span></a>
         <a class="nav-link" href="#reports" data-page="reports"><span class="nav-icon">▧</span> Daily reports</a>
+      </nav>
+      <div class="workspace-label second-label">SALES &amp; CLIENTS</div>
+      <nav class="nav">
+        <a class="nav-link" href="#sales" data-page="sales"><span class="nav-icon">⌕</span> Lead pipeline <span class="nav-count" id="navLeadCount" style="display:none"></span></a>
+        <a class="nav-link" href="#proposals" data-page="proposals"><span class="nav-icon">✎</span> Proposals <span class="nav-count" id="navPropCount" style="display:none"></span></a>
+        <a class="nav-link" href="#inbox" data-page="inbox"><span class="nav-icon">✉</span> Client inbox <span class="nav-count" id="navInboxCount" style="display:none"></span></a>
+        <a class="nav-link" href="#clients" data-page="clients"><span class="nav-icon">▦</span> Clients</a>
       </nav>
       <div class="sidebar-bottom">
         <div class="system-card">
@@ -158,6 +166,48 @@
         <article class="panel report-panel"><div class="panel-header"><div><h2>Report history</h2><p>Daily operations summaries</p></div><span class="status-pill status-pending" id="reportsPill">AWAITING FIRST SYNC</span></div><div id="reportHistory" class="empty-state"><div class="empty-icon">▤</div><b>No reports yet</b><p>Your daily summaries will appear here after the reporting pipeline is configured.</p></div></article>
         <footer>© 2026 Northstar Logistics Intelligence <span>Demo environment · Data is illustrative</span></footer>
       </section>
+
+      <section class="page" id="page-sales">
+        <div class="page-heading"><div><div class="eyebrow">SALES / LEAD PIPELINE</div><h1>Lead pipeline</h1><p>The Lead Generator finds shippers. The Lead Closer writes the full proposal. You approve and send it.</p></div><div class="ag-head-actions"><button class="btn btn-secondary" id="addLeadBtn">+ Add lead</button><button class="btn btn-primary" id="genLeads">⌕ Generate leads</button></div></div>
+        <div class="notice"><span>✧</span><div><b>Demo mode</b><p>Leads, proposals and replies are stored in this browser. Generated companies are fictional with placeholder email addresses; replace them with a real address before you send a proposal.</p></div></div>
+        <div class="kpi-grid" id="agencyKpis"></div>
+        <div class="agent-grid ag-team" id="agencyTeam"></div>
+        <article class="panel full-table"><div class="panel-header"><div><h2>Leads</h2><p>Fit score is based on how well the lanes match our dispatch data and volume</p></div></div>
+          <div class="table-scroll"><table><thead><tr><th>COMPANY</th><th>CONTACT</th><th>EMAIL</th><th>LANES</th><th>FIT</th><th>STATUS</th><th></th></tr></thead><tbody id="leadRows"></tbody></table></div></article>
+        <article class="panel ag-panel"><div class="panel-header"><div><h2>Your settings</h2><p>Used in proposals and when clients reply from the proposal page</p></div></div>
+          <form id="agencySettings" class="ag-form ag-inline"><label>Your name<input name="bossName"></label><label>Your email (replies go here)<input name="bossEmail" type="email" placeholder="you@example.com"></label><button class="btn btn-primary" type="submit">Save</button><button class="btn btn-secondary" type="button" id="resetAgency">Clear demo data</button></form></article>
+        <footer>© 2026 Northstar Logistics Intelligence <span>Demo environment · Data is illustrative</span></footer>
+      </section>
+
+      <section class="page" id="page-proposals">
+        <div class="page-heading"><div><div class="eyebrow">SALES / PROPOSALS</div><h1>Proposals</h1><p>Each proposal contains the company profile, work details, agreement terms and pricing. View, edit or send it.</p></div></div>
+        <article class="panel full-table"><div class="table-scroll"><table><thead><tr><th>PROPOSAL</th><th>CLIENT</th><th>VALUE</th><th>STATUS</th><th></th></tr></thead><tbody id="proposalRows"></tbody></table></div></article>
+        <footer>© 2026 Northstar Logistics Intelligence <span>Demo environment · Data is illustrative</span></footer>
+      </section>
+
+      <section class="page" id="page-inbox">
+        <div class="page-heading"><div><div class="eyebrow">SALES / CLIENT INBOX</div><h1>Client inbox</h1><p>What clients answered. An ACCEPT creates their login and dashboard automatically.</p></div><button class="btn btn-secondary" id="markRead">Mark all read</button></div>
+        <div class="ag-two">
+          <article class="panel ag-panel"><div class="panel-header"><div><h2>Replies</h2><p>From email and from the proposal page</p></div></div><div id="inboxList"></div></article>
+          <div>
+            <article class="panel ag-panel"><div class="panel-header"><div><h2>Log a reply received by email</h2><p>Paste what the client wrote. The decision is detected for you; change it if needed.</p></div></div>
+              <form id="replyForm" class="ag-form"><label>Proposal<select name="proposal" id="replyProposal"></select></label>
+                <label>Client email (optional)<input name="from" type="email" placeholder="same as the proposal"></label>
+                <label>Their message<textarea name="body" id="replyBody" rows="5" required placeholder="Paste the client's email text here"></textarea></label>
+                <label>Decision<select name="decision" id="replyDecision"><option value="accept">Accepted</option><option value="changes" selected>Wants changes</option><option value="decline">Declined</option></select></label>
+                <button class="btn btn-primary" type="submit">Save reply</button></form></article>
+            <article class="panel ag-panel"><div class="panel-header"><div><h2>Sent</h2><p>Proposals you sent</p></div></div><div id="outboxList"></div></article>
+          </div>
+        </div>
+        <footer>© 2026 Northstar Logistics Intelligence <span>Demo environment · Data is illustrative</span></footer>
+      </section>
+
+      <section class="page" id="page-clients">
+        <div class="page-heading"><div><div class="eyebrow">CLIENTS / PROJECT MANAGER</div><h1>Clients</h1><p>The Project Manager creates each client's login, contract and work plan, then keeps the plan updated.</p></div></div>
+        <article class="panel full-table"><div class="table-scroll"><table><thead><tr><th>CLIENT</th><th>LOGIN</th><th>CONTRACT</th><th>WORK PROGRESS</th><th></th></tr></thead><tbody id="clientRows"></tbody></table></div></article>
+        <article class="panel ag-panel"><div class="panel-header"><div><h2>Agency activity</h2><p>What the Lead Generator, Lead Closer and Project Manager did</p></div></div><div id="agencyLog"></div></article>
+        <footer>© 2026 Northstar Logistics Intelligence <span>Demo environment · Data is illustrative</span></footer>
+      </section>
     </main>
   </div>
 
@@ -176,5 +226,7 @@
   </div>
   <div class="toast" id="toast"></div>
   <script src="app.js"></script>
+  <script src="agency.js"></script>
+  <script src="agency-ui.js"></script>
 </body>
 </html>

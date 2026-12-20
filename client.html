@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Client dashboard · Northstar Logistics</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="agency.css">
+</head>
+<body class="ag-page">
+  <div class="ag-wrap">
+    <div class="ag-top"><a class="brand" href="index.html"><span class="brand-mark"><i></i><i></i><i></i></span><span><b>Northstar</b><small>CLIENT DASHBOARD</small></span></a><button class="btn btn-secondary btn-sm" id="logout" style="display:none">Log out</button></div>
+    <div id="app"></div>
+    <p class="ag-demo-note">Demo environment: this login only protects the page inside this browser. A production version needs a real authentication service (for example Supabase Auth) so each client can only ever read their own data.</p>
+  </div>
+  <script src="agency.js"></script>
+  <script>
+    (function () {
+      const e = NS.esc, app = document.getElementById("app"), out = document.getElementById("logout");
+      out.addEventListener("click", () => { NS.clientLogout(); draw(); });
+      NS.subscribe(draw);
+      setInterval(() => { if (NS.clientSession()) draw(); }, 20000);
+
+      function loginView(msg) {
+        out.style.display = "none";
+        app.innerHTML = '<div class="ag-card ag-login"><h2>Client login</h2><p>Use the email and access code Northstar sent you.</p><form id="lf">' +
+          '<label>Email<input name="email" type="email" required autocomplete="username"></label>' +
+          '<label>Access code<input name="code" required autocomplete="off" style="text-transform:uppercase"></label>' +
+          '<div class="ag-err" id="err">' + e(msg || "") + '</div><button class="btn btn-primary" type="submit">Log in</button></form></div>';
+        document.getElementById("lf").addEventListener("submit", ev => {
+          ev.preventDefault(); const f = ev.target;
+          if (NS.clientLogin(f.email.value, f.code.value)) draw(); else document.getElementById("err").textContent = "Email or access code is not correct.";
+        });
+      }
+
+      function draw() {
+        NS.load();
+        const c = NS.clientSession();
+        if (!c) { if (!document.getElementById("lf")) loginView(); return; }
+        out.style.display = "";
+        const open = new Set([...document.querySelectorAll("details.ag-term[open]")].map(d => d.dataset.k));
+        const done = c.tasks.filter(t => NS.taskInfo(c, t).status === "Done").length;
+        const next = c.tasks.map(t => ({ t, i: NS.taskInfo(c, t) })).find(x => x.i.status !== "Done");
+        const pill = s => '<span class="status-pill ' + (s === "Done" ? "status-delivered" : s === "In progress" ? "status-transit" : "status-pending") + '">' + s.toUpperCase() + '</span>';
+        app.innerHTML =
+          '<div class="ag-card"><div class="eyebrow">WELCOME</div><h2 style="font-size:24px">' + e(c.company) + '</h2><p>Your account owner is ' + e(c.accountOwner.replace(/\.$/, '')) + '. Everything below is managed for you by the Northstar Project Manager and updates automatically.</p></div>' +
+          '<div class="ag-kpis"><div><span>Work progress</span><b>' + NS.progress(c) + '%</b></div><div><span>Tasks done</span><b>' + done + ' / ' + c.tasks.length + '</b></div><div><span>Contract</span><b>' + e(c.contract.status) + '</b></div><div><span>Monthly value</span><b>' + NS.money(c.contract.monthly) + '</b></div></div>' +
+          '<div class="ag-card"><h2>Your profile</h2><p>The details we hold about you.</p><div class="prop-grid">' +
+            '<div><span>Company</span><b>' + e(c.company) + '</b></div><div><span>Industry</span><b>' + e(c.industry) + '</b></div>' +
+            '<div><span>Primary contact</span><b>' + e(c.contact) + ', ' + e(c.title) + '</b></div><div><span>Login email</span><b>' + e(c.email) + '</b></div>' +
+            '<div><span>Location</span><b>' + e(c.city) + '</b></div><div><span>Client ID</span><b>' + e(c.id) + '</b></div></div></div>' +
+          '<div class="ag-card"><h2>Your contract</h2><p>' + e(c.contract.number) + ' · ' + e(NS.date(c.contract.start)) + ' to ' + e(NS.date(c.contract.end)) + ' · payment within ' + e(c.contract.paymentDays) + ' days</p>' +
+            '<table><thead><tr><th>LANE</th><th>RATE / LOAD</th><th>LOADS / MONTH</th><th>PER MONTH</th></tr></thead><tbody>' +
+            c.contract.lines.map(l => '<tr><td>' + e(l.o) + ' → ' + e(l.d) + '</td><td>' + NS.money(l.rate) + '</td><td>' + e(l.perMonth) + '</td><td>' + NS.money(l.monthly) + '</td></tr>').join("") +
+            '<tr><td colspan="3">Account management and tracking fee</td><td>' + NS.money(c.contract.fee) + '</td></tr><tr class="prop-total"><td colspan="3">Total per month</td><td>' + NS.money(c.contract.monthly) + '</td></tr></tbody></table>' +
+            '<h3 class="ag-h3">Agreement terms</h3>' + c.contract.terms.map((t, i) => '<details class="ag-term" data-k="' + i + '"' + (open.has(String(i)) ? " open" : "") + '><summary>' + e(t.title) + '</summary><p>' + e(t.text) + '</p></details>').join("") + '</div>' +
+          '<div class="ag-card ag-tasks"><h2>Work our AI team is doing for you</h2><p>' + (next ? 'Next: ' + e(next.t.title) : 'All planned tasks are complete.') + '</p>' +
+            '<div class="table-scroll"><table><thead><tr><th>TASK</th><th>ASSIGNED TO</th><th>STATUS</th><th>PROGRESS</th></tr></thead><tbody>' +
+            c.tasks.map(t => { const i = NS.taskInfo(c, t); return '<tr><td>' + e(t.title) + '</td><td class="ag-agent">' + e(t.agent) + '</td><td>' + pill(i.status) + '</td><td style="min-width:120px"><div class="ag-bar"><span style="width:' + i.pct + '%"></span></div></td></tr>'; }).join("") +
+            '</tbody></table></div></div>' +
+          '<div class="ag-card"><h2>Recent activity</h2><p>Updates from the Project Manager.</p>' + NS.activityFor(c).map(a => '<div class="ag-line" style="grid-template-columns:1fr auto"><span>' + e(a.text) + '</span><small class="muted">' + e(NS.dateTime(a.at)) + '</small></div>').join("") + '</div>';
+      }
+      draw();
+    })();
+  </script>
+</body>
+</html>

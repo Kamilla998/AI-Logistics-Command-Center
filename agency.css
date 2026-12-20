@@ -1,0 +1,66 @@
+/* Agency: sales pipeline, proposals, inbox, clients, proposal page, client portal */
+.sidebar{overflow-y:auto}
+.muted{color:var(--muted)}.mono{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:1px;color:#c4b5ff}
+.warn-text{color:var(--orange);font-size:11px}
+.empty{color:var(--muted);padding:18px 4px;line-height:1.5}
+td.empty{text-align:center}
+.btn-sm{height:30px;padding:0 11px;font-size:11px;white-space:nowrap}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.ag-head-actions{display:flex;gap:10px;flex-wrap:wrap}
+.ag-actions{white-space:nowrap;text-align:right}.ag-actions .btn{margin-left:6px}
+.ag-team{grid-template-columns:repeat(3,minmax(0,1fr));margin:0 0 20px}
+.ag-team .agent-card-foot b{font-weight:500;color:#9aa7b9;font-size:11px;text-align:right;max-width:60%}
+.ag-panel{margin-top:20px;padding-bottom:18px}
+.ag-panel>div:not(.panel-header){padding:0 20px}
+.ag-two{display:grid;grid-template-columns:1.1fr .9fr;gap:20px;align-items:start}.ag-two .ag-panel{margin-top:0}.ag-two>div>.ag-panel+.ag-panel{margin-top:20px}
+.ag-form{display:grid;gap:12px;padding:0 20px}
+.ag-form label,.ag-modal label{display:grid;gap:6px;font-size:11px;color:#9aa7b9;font-weight:600}
+.ag-form input,.ag-form select,.ag-form textarea,.ag-modal input,.ag-modal select,.ag-modal textarea,#page-inbox textarea{background:#0b111b;border:1px solid var(--border);border-radius:8px;color:var(--text);padding:10px 12px;font:inherit;width:100%}
+.ag-form textarea,.ag-modal textarea{resize:vertical;line-height:1.5}
+.ag-form input:focus,.ag-form select:focus,.ag-form textarea:focus,.ag-modal input:focus,.ag-modal textarea:focus{outline:2px solid #8067e9;outline-offset:0}
+.ag-inline{grid-template-columns:1fr 1fr auto auto;align-items:end}
+.ag-check{display:flex!important;align-items:center;gap:8px}.ag-check input{width:auto}
+.ag-mail{border:1px solid var(--border);border-radius:10px;padding:14px;margin:0 0 12px;background:var(--panel2)}
+.ag-mail-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:4px}
+.ag-mail p{margin:10px 0 0;line-height:1.55;color:#cfd8e5}
+.ag-line{display:grid;grid-template-columns:150px 1fr auto;gap:12px;padding:9px 0;border-bottom:1px solid var(--border);align-items:start;line-height:1.45}
+.ag-line:last-child{border-bottom:0}.ag-line b{color:#c4b5ff;font-weight:600}
+.ag-bar{height:7px;background:#1b2535;border-radius:6px;overflow:hidden;margin-bottom:5px;min-width:120px}.ag-bar span{display:block;height:100%;background:linear-gradient(90deg,#8067e9,#43c99a)}
+.ag-backdrop{position:fixed;inset:0;background:rgba(5,8,14,.72);display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;z-index:100;overflow-y:auto}
+.ag-modal{background:var(--panel);border:1px solid var(--border);border-radius:14px;width:100%;max-width:560px;padding:22px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.ag-modal.wide{max-width:860px}.ag-modal .modal-head{display:flex;justify-content:space-between;gap:12px;margin-bottom:14px}
+.ag-modal .form-row,.ag-form .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ag-body .ag-form{padding:0}.ag-h3{margin:22px 0 8px;font:700 13px Manrope,sans-serif}
+.ag-foot{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;padding-top:16px;border-top:1px solid var(--border)}
+.ag-body p{line-height:1.55}
+/* proposal document */
+.prop-doc h1{font:800 24px Manrope,sans-serif;margin:4px 0 6px;letter-spacing:-.5px}.prop-doc h2{font:700 15px Manrope,sans-serif;margin:26px 0 10px;color:#c4b5ff}
+.prop-doc p{line-height:1.6}.prop-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}.prop-head p{color:var(--muted);margin:0}
+.prop-intro{background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:14px 16px}
+.prop-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.prop-grid div{background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:11px 13px}
+.prop-grid span{display:block;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:4px}.prop-grid b{font-weight:600;line-height:1.4}
+.prop-list,.prop-terms{line-height:1.6;padding-left:20px}.prop-terms li{margin-bottom:8px}
+.prop-doc table{width:100%;border-collapse:collapse;margin:8px 0}.prop-doc th,.prop-doc td{padding:10px 12px;border-bottom:1px solid var(--border);text-align:left}
+.prop-total td{font-weight:700;background:var(--panel2)}.prop-note{color:var(--muted);font-size:11px}
+/* standalone pages */
+body.ag-page{background:var(--bg)}
+.ag-wrap{max-width:900px;margin:0 auto;padding:28px 18px 60px}
+.ag-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+.ag-top .brand{padding:0}
+.ag-card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:22px;margin-bottom:18px}
+.ag-card h2{margin:0 0 4px;font:800 18px Manrope,sans-serif}.ag-card>p{color:var(--muted);margin:0 0 14px}
+.ag-reply{display:grid;gap:12px}
+.ag-choice{display:flex;gap:10px;flex-wrap:wrap}.ag-choice label{display:flex;align-items:center;gap:8px;border:1px solid var(--border);border-radius:9px;padding:10px 14px;cursor:pointer;color:var(--text);font-size:13px}
+.ag-choice input{width:auto}
+.ag-login{max-width:420px;margin:60px auto}
+.ag-login form{display:grid;gap:12px}
+.ag-login label{display:grid;gap:6px;font-size:11px;color:#9aa7b9;font-weight:600}
+.ag-login input{background:#0b111b;border:1px solid var(--border);border-radius:8px;color:var(--text);padding:11px 12px;font:inherit}
+.ag-err{color:var(--red);min-height:18px;font-size:12px}
+.ag-tasks .ag-agent{color:#c4b5ff;font-size:11px;font-weight:600}
+.ag-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.ag-kpis div{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px}.ag-kpis span{display:block;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}.ag-kpis b{font:800 21px Manrope,sans-serif;display:block;margin-top:6px}
+details.ag-term{border-bottom:1px solid var(--border);padding:10px 0}details.ag-term summary{cursor:pointer;font-weight:600}details.ag-term p{color:#cfd8e5;margin:8px 0 0}
+.ag-demo-note{color:var(--muted);font-size:11px;margin-top:26px;line-height:1.5}
+@media(max-width:900px){.ag-team,.ag-two,.ag-kpis,.ag-inline,.prop-grid{grid-template-columns:1fr}.ag-line{grid-template-columns:1fr}.ag-actions{white-space:normal}}

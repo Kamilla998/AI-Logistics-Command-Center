@@ -811,7 +811,11 @@ function showPage(name) {
     finance:"Finance",
     analytics:"Analytics",
     agents:"AI employees",
-    reports:"Daily reports"
+    reports:"Daily reports",
+    sales:"Lead pipeline",
+    proposals:"Proposals",
+    inbox:"Client inbox",
+    clients:"Clients"
   };
 
   if ($("#breadcrumbPage")) {

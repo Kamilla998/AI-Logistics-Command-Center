@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Proposal · Northstar Logistics</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="agency.css">
+</head>
+<body class="ag-page">
+  <div class="ag-wrap">
+    <div class="ag-top"><a class="brand" href="index.html"><span class="brand-mark"><i></i><i></i><i></i></span><span><b>Northstar</b><small>LOGISTICS INTELLIGENCE</small></span></a></div>
+    <div id="view"></div>
+    <p class="ag-demo-note">Demo environment: the proposal and your reply are stored in this browser. In production your reply would also be sent to us by email.</p>
+  </div>
+  <script src="agency.js"></script>
+  <script>
+    (function () {
+      const e = NS.esc, view = document.getElementById("view");
+      const id = new URLSearchParams(location.search).get("id");
+      const p = id && NS.getProposal(id);
+      if (!p) {
+        view.innerHTML = '<div class="ag-card"><h2>Proposal not found</h2><p>This demo stores proposals in the browser where they were created. Open the link from the same browser, or reply to the email we sent you.</p></div>';
+        return;
+      }
+      const answered = ["Accepted", "Declined", "Changes requested"].includes(p.status);
+      function draw() {
+        const q = NS.getProposal(id);
+        view.innerHTML = '<div class="ag-card">' + NS.proposalHTML(q) + '</div>' +
+          (["Accepted", "Declined"].includes(q.status)
+            ? '<div class="ag-card"><h2>Thank you</h2><p>Your answer is recorded: <b>' + e(q.status) + '</b>.' + (q.status === "Accepted" ? ' Your client login is on its way from ' + e(NS.state().settings.bossName) + '.' : '') + '</p></div>'
+            : '<form class="ag-card ag-reply" id="reply"><h2>Your answer</h2><p>Choose one and add a message if you like.</p>' +
+              '<div class="ag-choice"><label><input type="radio" name="d" value="accept" required> Accept the proposal</label><label><input type="radio" name="d" value="changes"> I want changes</label><label><input type="radio" name="d" value="decline"> Decline</label></div>' +
+              '<textarea name="body" rows="4" placeholder="Message (optional)" style="background:#0b111b;border:1px solid var(--border);border-radius:8px;color:var(--text);padding:10px 12px;font:inherit"></textarea>' +
+              '<div><button class="btn btn-primary" type="submit">Send my answer</button></div></form>');
+        const f = document.getElementById("reply");
+        if (f) f.addEventListener("submit", ev => {
+          ev.preventDefault();
+          const d = f.d.value, body = f.body.value.trim();
+          NS.recordReply({ proposalId: id, decision: d, body: body || ({ accept: "I accept this proposal.", decline: "I decline this proposal.", changes: "I would like changes." })[d], via: "proposal page", from: q.to.email });
+          draw();
+          const boss = NS.state().settings.bossEmail;
+          if (boss) {
+            const label = { accept: "ACCEPT", decline: "DECLINE", changes: "CHANGES" }[d];
+            location.href = "mailto:" + encodeURIComponent(boss) + "?subject=" + encodeURIComponent("Re: " + q.subject) + "&body=" + encodeURIComponent(label + "\n\n" + body);
+          }
+        });
+      }
+      draw();
+    })();
+  </script>
+</body>
+</html>
