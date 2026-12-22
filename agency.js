@@ -3,7 +3,10 @@
    Lead Generator -> Lead Closer -> Boss approval -> Client reply
    -> Project Manager (client login, contract, dashboard).
 
-   DEMO MODE: all data lives in this browser (localStorage).
+   DEMO MODE: the Boss's data lives in this browser (localStorage).
+   What the CLIENT receives is portable: the proposal link, the client's reply
+   link and the client-portal link carry their data inside the URL, so they
+   open on any device with no server. See "portable links" below.
    Every function that touches storage is in this file only, so a real
    backend (Supabase / FastAPI + an email service) can replace it later
    without changing the pages.
@@ -255,9 +258,21 @@
   NS.statusClass = s => ({ "Pending approval": "status-pending", "Sent": "status-transit", "Accepted": "status-delivered", "Declined": "status-delayed", "Changes requested": "status-pending" }[s] || "status-pending");
 
   /* ---------- SEND (the Boss clicks Send) ---------- */
-  NS.sendProposal = function (id) {
+  // The email is short and carries a personal link to the full proposal (profile, work, terms, pricing).
+  // The link works on any device. The full text is also available with NS.proposalText(p).
+  NS.emailBody = function (p, link) {
+    const c = NS.company;
+    return [p.intro, "",
+      `PROPOSAL ${p.id} for ${p.to.company}  |  valid until ${NS.date(p.validUntil)}`,
+      `Total: ${NS.money(p.totalMonthly)} per month, ${NS.money(p.totalTerm)} for ${p.termMonths} months.`, "",
+      "The full proposal (our company profile, the work details, the agreement terms and the pricing) is here:", link, "",
+      "HOW TO REPLY: open the link and press Accept, I want changes or Decline. You can also reply to this email with ACCEPT, DECLINE or the changes you want.",
+      "If you accept, we create your client login and dashboard right away.", "", `${state.settings.bossName}, ${c.name}`].join("\n");
+  };
+  NS.sendProposal = async function (id) {
     const p = NS.getProposal(id); if (!p) return null;
-    const body = NS.proposalText(p);
+    const link = await NS.proposalLink(p);
+    const body = NS.emailBody(p, link);
     const href = `mailto:${encodeURIComponent(p.to.email)}?subject=${encodeURIComponent(p.subject)}&body=${encodeURIComponent(body)}`;
     p.status = "Sent"; p.sentAt = new Date().toISOString();
     p.history.push({ at: p.sentAt, who: "Boss", text: `Sent to ${p.to.email} (email opened in the Boss's mail app).` });
@@ -275,10 +290,11 @@
     if (/\b(accept|accepted|agree|agreed|yes|approve|approved|go ahead|let'?s proceed|sounds good)\b/.test(t)) return "accept";
     return "changes";
   };
-  NS.recordReply = function ({ proposalId, decision, body, via, from }) {
+  NS.recordReply = function ({ proposalId, decision, body, via, from, rid }) {
     const p = NS.getProposal(proposalId); if (!p) return null;
+    if (rid && state.inbox.some(m => m.rid === rid)) return { proposal: p, client: state.clients.find(c => c.proposalId === p.id) || null, duplicate: true };
     const label = { accept: "Accepted", decline: "Declined", changes: "Changes requested" }[decision] || "Changes requested";
-    state.inbox.unshift({ id: "M-" + Date.now(), proposalId, from: from || p.to.email, at: new Date().toISOString(), decision, body: body || "", via: via || "email", subject: "Re: " + p.subject, read: false });
+    state.inbox.unshift({ id: "M-" + Date.now(), rid: rid || null, proposalId, from: from || p.to.email, at: new Date().toISOString(), decision, body: body || "", via: via || "email", subject: "Re: " + p.subject, read: false });
     p.status = label;
     p.history.push({ at: new Date().toISOString(), who: p.to.contact, text: `Replied (${via || "email"}): ${label}.` });
     const lead = state.leads.find(l => l.id === p.leadId);
@@ -355,11 +371,83 @@
     try { sessionStorage.setItem(SESSION_KEY, c.id); } catch (e) { /* ignore */ }
     return c;
   };
-  NS.clientSession = function () { try { const id = sessionStorage.getItem(SESSION_KEY); return state.clients.find(c => c.id === id) || null; } catch (e) { return null; } };
-  NS.clientLogout = function () { try { sessionStorage.removeItem(SESSION_KEY); } catch (e) { /* ignore */ } };
-  NS.loginEmailHref = function (c) {
-    const url = new URL("client.html", location.href).href;
-    const body = `Hello ${c.contact.split(" ")[0]},\n\nWelcome to Northstar. Your client dashboard is ready.\n\nAddress: ${url}\nLogin: ${c.email}\nAccess code: ${c.accessCode}\n\nYou will see your company profile, your contract and every task our team is working on for you.\n\n${state.settings.bossName}, Northstar Logistics Intelligence`;
+  NS.clientSession = function () {
+    if (NS._portable) return NS._portable;
+    try { const id = sessionStorage.getItem(SESSION_KEY); return state.clients.find(c => c.id === id) || null; } catch (e) { return null; }
+  };
+  NS.clientLogout = function () { NS._portable = null; try { sessionStorage.removeItem(SESSION_KEY); sessionStorage.removeItem(PORT_KEY); } catch (e) { /* ignore */ } };
+
+  /* ---------- portable links: open on any device, no server ----------
+     The data travels inside the URL (compressed, base64url). This is what lets a real
+     client on another phone or laptop open the proposal, answer it, and log in to the
+     dashboard. Honest limit: anyone who holds a link can read what is in it; the access
+     code only gates the dashboard view. A production system needs a server and real auth. */
+  const PORT_KEY = "northstar_portal_session_v1";
+  const b64u = bytes => { let s = ""; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
+  const unb64u = t => { t = t.replace(/-/g, "+").replace(/_/g, "/"); while (t.length % 4) t += "="; const bin = atob(t); const out = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i); return out; };
+  async function stream(kind, bytes) {
+    const cs = kind === "c" ? new CompressionStream("deflate-raw") : new DecompressionStream("deflate-raw");
+    const w = cs.writable.getWriter(); w.write(bytes); w.close();
+    return new Uint8Array(await new Response(cs.readable).arrayBuffer());
+  }
+  NS.pack = async function (obj) {
+    const raw = new TextEncoder().encode(JSON.stringify(obj));
+    if (typeof CompressionStream === "function") { try { return "z" + b64u(await stream("c", raw)); } catch (e) { /* fall through */ } }
+    return "p" + b64u(raw);
+  };
+  NS.unpack = async function (str) {
+    const bytes = unb64u(String(str).slice(1));
+    const raw = str[0] === "z" ? await stream("d", bytes) : bytes;
+    return JSON.parse(new TextDecoder().decode(raw));
+  };
+  NS.sha = async function (text) {
+    if (window.crypto && crypto.subtle) { const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)); return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join(""); }
+    let h = 5381; for (let i = 0; i < text.length; i++) h = ((h << 5) + h + text.charCodeAt(i)) >>> 0; return "d" + h.toString(16);
+  };
+  const here = file => new URL(file, location.href).href;
+  const rand = () => { const a = new Uint32Array(2); (window.crypto || { getRandomValues: x => { x[0] = Math.random() * 4e9; x[1] = Math.random() * 4e9; } }).getRandomValues(a); return a[0].toString(36) + a[1].toString(36); };
+
+  // 1) proposal link (Boss -> client)
+  NS.proposalPayload = p => ({
+    id: p.id, subject: p.subject, intro: p.intro, validUntil: p.validUntil, to: p.to,
+    termMonths: p.termMonths, paymentDays: p.paymentDays, cargoLimit: p.cargoLimit, feeMonthly: p.feeMonthly,
+    lines: p.lines.map(l => ({ o: l.o, d: l.d, perMonth: l.perMonth, rate: l.rate })), scope: p.scope, terms: p.terms,
+    boss: { name: state.settings.bossName, email: state.settings.bossEmail }
+  });
+  NS.proposalLink = async p => here("proposal.html") + "#d=" + await NS.pack(NS.proposalPayload(p));
+  NS.proposalFromPayload = function (o) { const p = Object.assign({ status: "Sent", history: [] }, o); return NS.recalc(p); };
+
+  // 2) reply link (client -> Boss): opening it in the Boss's dashboard records the answer by itself
+  NS.replyLink = async function ({ proposalId, decision, body, from }) {
+    return here("index.html") + "#reply=" + await NS.pack({ pid: proposalId, d: decision, b: body || "", f: from || "", r: rand(), t: new Date().toISOString() });
+  };
+  NS.applyReplyLink = async function (str) {
+    const o = await NS.unpack(str);
+    if (!NS.getProposal(o.pid)) return { missing: o.pid };
+    const res = NS.recordReply({ proposalId: o.pid, decision: o.d, body: o.b, via: "reply link", from: o.f || undefined, rid: o.r });
+    return Object.assign({ missing: null }, res);
+  };
+
+  // 3) client portal link (Boss -> client, after YES): profile + contract + work plan, behind email + access code
+  NS.clientPayload = async c => ({
+    id: c.id, proposalId: c.proposalId, company: c.company, contact: c.contact, title: c.title, email: c.email, city: c.city, industry: c.industry,
+    accountOwner: c.accountOwner, createdAt: c.createdAt, skewDays: c.skewDays || 0, contract: c.contract, tasks: c.tasks,
+    h: await NS.sha(c.email.trim().toLowerCase() + "|" + c.accessCode)
+  });
+  NS.clientPortalLink = async c => here("client.html") + "#c=" + await NS.pack(await NS.clientPayload(c));
+  NS.portableLogin = async function (packed, email, code) {
+    const o = await NS.unpack(packed);
+    if (o.h !== await NS.sha(String(email || "").trim().toLowerCase() + "|" + String(code || "").trim().toUpperCase())) return null;
+    NS._portable = o; try { sessionStorage.setItem(PORT_KEY, packed); } catch (e) { /* ignore */ }
+    return o;
+  };
+  NS.portableRestore = async function (packed) {
+    try { if (sessionStorage.getItem(PORT_KEY) === packed) { NS._portable = await NS.unpack(packed); return true; } } catch (e) { /* ignore */ }
+    return false;
+  };
+  NS.loginEmailHref = async function (c) {
+    const url = await NS.clientPortalLink(c);
+    const body = `Hello ${c.contact.split(" ")[0]},\n\nWelcome to Northstar. Your client dashboard is ready.\n\nOpen it here (works on any device): ${url}\nLogin: ${c.email}\nAccess code: ${c.accessCode}\n\nYou will see your company profile, your contract and every task our team is working on for you.\n\n${state.settings.bossName}, Northstar Logistics Intelligence`;
     return `mailto:${encodeURIComponent(c.email)}?subject=${encodeURIComponent("Your Northstar client dashboard login")}&body=${encodeURIComponent(body)}`;
   };
 

@@ -108,8 +108,8 @@
       <td>${e(c.email)}<br><small class="muted">Access code: <b class="mono">${e(c.accessCode)}</b></small></td>
       <td>${e(c.contract.number)}<br><small class="muted">${NS.money(c.contract.monthly)} / month</small></td>
       <td><div class="ag-bar"><span style="width:${NS.progress(c)}%"></span></div><small class="muted">${NS.progress(c)}% of ${c.tasks.length} tasks</small></td>
-      <td class="ag-actions"><a class="btn btn-secondary btn-sm" href="${e(NS.loginEmailHref(c))}">Email login</a>
-        <a class="btn btn-secondary btn-sm" href="client.html" target="_blank" rel="noopener">Open portal</a>
+      <td class="ag-actions"><button class="btn btn-primary btn-sm" data-act="maillogin" data-id="${e(c.id)}">Email login</button>
+        <button class="btn btn-secondary btn-sm" data-act="copylink" data-id="${e(c.id)}">Copy portal link</button>
         <button class="btn btn-secondary btn-sm" data-act="ff" data-id="${e(c.id)}">+7 days</button></td></tr>`).join("")
       : `<tr><td colspan="5" class="empty">No clients yet. A client appears here automatically when a proposal is accepted.</td></tr>`;
     const log = s.log.slice(0, 14);
@@ -138,7 +138,7 @@
     const done = ["Accepted", "Declined"].includes(p.status);
     const hist = p.history.slice().reverse().map(h => `<div class="ag-line"><b>${e(h.who)}</b><span>${e(h.text)}</span><small class="muted">${e(NS.dateTime(h.at))}</small></div>`).join("");
     const m = openModal(p.id, "PROPOSAL / VIEW", `${NS.proposalHTML(p)}<h3 class="ag-h3">History</h3>${hist}
-      <div class="ag-foot"><a class="btn btn-secondary" href="proposal.html?id=${e(p.id)}" target="_blank" rel="noopener">Open client page</a><button class="btn btn-secondary" data-act="edit" data-id="${e(p.id)}"${done ? " disabled" : ""}>Edit</button>
+      <div class="ag-foot"><button class="btn btn-secondary" data-act="openprop" data-id="${e(p.id)}">Open client page</button><button class="btn btn-secondary" data-act="edit" data-id="${e(p.id)}"${done ? " disabled" : ""}>Edit</button>
       <button class="btn btn-primary" data-act="send" data-id="${e(p.id)}"${done ? " disabled" : ""}>${p.status === "Pending approval" ? "Approve and send" : "Resend"}</button></div>`, true);
     wireModalActions(m);
   }
@@ -186,10 +186,13 @@
       editProposal(id); return;
     }
     const m = openModal("Send " + p.id, "PROPOSAL / SEND", `
-      <p>This opens your email app with the full proposal (company profile, work details, agreement terms and pricing) addressed to <b>${e(p.to.email)}</b>. Nothing leaves until you press Send there.</p>
-      <div class="ag-foot"><button class="btn btn-secondary" data-ag-close>Cancel</button><button class="btn btn-primary" id="confirmSend">Open email and mark as sent</button></div>`);
-    $("#confirmSend", m).addEventListener("click", () => {
-      const href = NS.sendProposal(id); closeModal(); toast("Marked as sent. Your email app should open now.");
+      <p>This opens your email app with a short email to <b>${e(p.to.email)}</b> and a personal link to the full proposal: company profile, work details, agreement terms and pricing. The link opens on any device. Nothing leaves until you press Send there.</p>
+      ${NS.state().settings.bossEmail ? "" : `<p class="warn-text">Add your email under Settings first, so the client's answer is addressed to you.</p>`}
+      <p class="muted">When the client answers, their email contains a link. Open it in this dashboard and the answer is recorded for you; an ACCEPT creates the client login and dashboard.</p>
+      <div class="ag-foot"><button class="btn btn-secondary" id="copyFull">Copy full proposal text</button><button class="btn btn-secondary" data-ag-close>Cancel</button><button class="btn btn-primary" id="confirmSend">Open email and mark as sent</button></div>`);
+    $("#copyFull", m).addEventListener("click", () => copyText(NS.proposalText(p), "Full proposal text copied"));
+    $("#confirmSend", m).addEventListener("click", async () => {
+      const href = await NS.sendProposal(id); closeModal(); toast("Marked as sent. Your email app should open now.");
       window.location.href = href;
     });
   }
@@ -221,7 +224,31 @@
     });
   }
 
+  async function copyText(text, msg) {
+    try { await navigator.clipboard.writeText(text); toast(msg); }
+    catch (err) { window.prompt("Copy this text:", text); }
+  }
+  async function actAsync(a, id) {
+    if (a === "openprop") { const p = NS.getProposal(id); if (p) window.open(await NS.proposalLink(p), "_blank", "noopener"); }
+    else if (a === "copylink") { const c = NS.state().clients.find(x => x.id === id); if (c) copyText(await NS.clientPortalLink(c), "Client portal link copied. Send it with the access code."); }
+    else if (a === "maillogin") { const c = NS.state().clients.find(x => x.id === id); if (c) { toast("Your email app should open now."); window.location.href = await NS.loginEmailHref(c); } }
+  }
+  /* a client answer arrives as a link in the email: opening it here records it */
+  async function handleReplyHash() {
+    const m = location.hash.match(/^#reply=(.+)$/); if (!m) return;
+    history.replaceState(null, "", location.pathname + location.search + "#inbox");
+    if (typeof showPage === "function") showPage("inbox");
+    try {
+      const r = await NS.applyReplyLink(m[1]);
+      if (r.missing) toast(`This answer is for proposal ${r.missing}, which is not in this browser. Open the link in the browser where you created the proposal.`);
+      else if (r.duplicate) toast("This answer was already recorded.");
+      else if (r.client) { toast(`Accepted. Project Manager created ${r.client.company}'s login and dashboard.`); }
+      else toast("Client answer recorded in the inbox.");
+    } catch (err) { toast("Could not read this reply link. Ask the client to send it again."); }
+  }
+
   function act(a, id) {
+    if (["openprop", "copylink", "maillogin"].includes(a)) { actAsync(a, id); return; }
     if (a === "draft") { const p = NS.buildProposal(id); if (p) { toast("Lead Closer wrote " + p.id + ". Review it, then send."); location.hash = "#proposals"; viewProposal(p.id); } }
     else if (a === "view") viewProposal(id);
     else if (a === "edit") editProposal(id);
@@ -253,6 +280,8 @@
     $("#markRead").addEventListener("click", () => { NS.state().inbox.forEach(m => m.read = true); NS.save(); });
     NS.subscribe(renderAll);
     NS.loadLanes().then(renderAll);
+    handleReplyHash();
+    window.addEventListener("hashchange", handleReplyHash);
     renderAll();
     setInterval(() => { renderClients(); }, 30000);
     window.addEventListener("hashchange", () => { if (location.hash === "#inbox") { setTimeout(() => { NS.state().inbox.forEach(m => m.read = true); NS.save(); }, 1500); } });

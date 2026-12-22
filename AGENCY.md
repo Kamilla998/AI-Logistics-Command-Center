@@ -14,3 +14,18 @@ Where to see it: open `index.html`, sidebar section **SALES & CLIENTS**.
 
 ## Going to production
 All storage is in `agency.js` (`NS.load`, `NS.save`, and the functions that call them). Replace those with a backend (Supabase tables + Supabase Auth for client login, and an email service such as Resend for sending and receiving replies). The pages do not need to change.
+
+## Cross-device flow (portable links)
+
+No server is needed: each step travels as a compressed link.
+
+1. **Boss sends** a proposal. The email holds a short summary and a personal link `proposal.html#d=...`. It opens on any device.
+2. **Client answers** on that page. The page opens an email to the Boss with the decision and a reply link `index.html#reply=...`.
+3. **Boss opens the reply link** in the dashboard. The answer is recorded in the inbox. On ACCEPT the Project Manager creates the client login and dashboard.
+4. **Boss clicks "Email login"** (or "Copy portal link"). The client gets `client.html#c=...`, the login email and an access code, and sees their profile, contract and all agent work on any device.
+
+Honest limits of this demo:
+- Anyone holding a link can read what is inside it. The access code only gates the page. A production version needs a real backend with authentication (for example Supabase Auth and Resend for email).
+- The Boss's data (leads, proposals, clients) lives in the Boss's browser, so the reply link must be opened in that browser.
+- The Boss reads the client's reply from the email; the dashboard does not read the mailbox by itself.
+- The agents are scripted templates, not LLM calls, and are not in the daily GitHub Actions run yet.

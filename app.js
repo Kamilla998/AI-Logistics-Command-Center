@@ -826,6 +826,7 @@ function showPage(name) {
 }
 
 function navigateFromHash() {
+  if (/^#reply=/.test(location.hash)) return; /* client answer link: handled by agency-ui.js */
   const name = location.hash.replace("#", "") || "overview";
   showPage(name);
 }

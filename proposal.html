@@ -12,39 +12,56 @@
   <div class="ag-wrap">
     <div class="ag-top"><a class="brand" href="index.html"><span class="brand-mark"><i></i><i></i><i></i></span><span><b>Northstar</b><small>LOGISTICS INTELLIGENCE</small></span></a></div>
     <div id="view"></div>
-    <p class="ag-demo-note">Demo environment: the proposal and your reply are stored in this browser. In production your reply would also be sent to us by email.</p>
+    <p class="ag-demo-note">Demo environment: this proposal opens on any device from its link. Your answer reaches us by email when you press Send. A production version would store it on a server.</p>
   </div>
   <script src="agency.js"></script>
   <script>
-    (function () {
+    (async function () {
       const e = NS.esc, view = document.getElementById("view");
-      const id = new URLSearchParams(location.search).get("id");
-      const p = id && NS.getProposal(id);
+      const m = location.hash.match(/^#d=(.+)$/);
+      let p = null, portable = false;
+      if (m) { try { p = NS.proposalFromPayload(await NS.unpack(m[1])); portable = true; } catch (err) { p = null; } }
+      if (!p) { const id = new URLSearchParams(location.search).get("id"); p = id && NS.getProposal(id); }
       if (!p) {
-        view.innerHTML = '<div class="ag-card"><h2>Proposal not found</h2><p>This demo stores proposals in the browser where they were created. Open the link from the same browser, or reply to the email we sent you.</p></div>';
+        view.innerHTML = '<div class="ag-card"><h2>Proposal not found</h2><p>This link is incomplete. Please open the full link from the email we sent you, or reply to that email.</p></div>';
         return;
       }
-      const answered = ["Accepted", "Declined", "Changes requested"].includes(p.status);
+      const KEY = "ns_answered_" + p.id;
+      const LABEL = { accept: "ACCEPT", decline: "DECLINE", changes: "CHANGES" };
+      let answered = null; try { answered = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (err) { /* ignore */ }
+
+      function doc() { return Object.assign({}, p, { status: answered ? ({ accept: "Accepted", decline: "Declined", changes: "Changes requested" })[answered.d] : "Sent" }); }
+      function thanks() {
+        const boss = (p.boss && p.boss.email) || (NS.state().settings.bossEmail) || "";
+        return '<div class="ag-card"><h2>Your answer is ready to send</h2>' +
+          '<p>Your answer: <b>' + e(LABEL[answered.d]) + '</b>. It reaches us when you press <b>Send</b> in the email that just opened' + (boss ? ' (addressed to ' + e(boss) + ')' : '') + '. If no email opened, copy the text below into a new email' + (boss ? ' to ' + e(boss) : ' to the person who sent you this proposal') + '.</p>' +
+          '<textarea id="msg" rows="8" readonly style="width:100%;background:#0b111b;border:1px solid var(--border);border-radius:8px;color:var(--text);padding:10px 12px;font:inherit">' + e(answered.text) + '</textarea>' +
+          '<div style="margin-top:10px"><button class="btn btn-secondary" id="copy">Copy text</button> ' + (boss ? '<a class="btn btn-primary" href="' + e(answered.mailto) + '">Open email again</a>' : '') + '</div>' +
+          (answered.d === "accept" ? '<p class="muted" style="margin-top:12px">After you accept, we create your client login and dashboard and email you the link.</p>' : '') + '</div>';
+      }
       function draw() {
-        const q = NS.getProposal(id);
-        view.innerHTML = '<div class="ag-card">' + NS.proposalHTML(q) + '</div>' +
-          (["Accepted", "Declined"].includes(q.status)
-            ? '<div class="ag-card"><h2>Thank you</h2><p>Your answer is recorded: <b>' + e(q.status) + '</b>.' + (q.status === "Accepted" ? ' Your client login is on its way from ' + e(NS.state().settings.bossName) + '.' : '') + '</p></div>'
-            : '<form class="ag-card ag-reply" id="reply"><h2>Your answer</h2><p>Choose one and add a message if you like.</p>' +
+        view.innerHTML = '<div class="ag-card">' + NS.proposalHTML(doc()) + '</div>' +
+          (answered ? thanks()
+            : '<form class="ag-card ag-reply" id="reply"><h2>Your answer</h2><p>Choose one and add a message if you like. We will ask you to press Send in your email app, so you can see exactly what we receive.</p>' +
               '<div class="ag-choice"><label><input type="radio" name="d" value="accept" required> Accept the proposal</label><label><input type="radio" name="d" value="changes"> I want changes</label><label><input type="radio" name="d" value="decline"> Decline</label></div>' +
               '<textarea name="body" rows="4" placeholder="Message (optional)" style="background:#0b111b;border:1px solid var(--border);border-radius:8px;color:var(--text);padding:10px 12px;font:inherit"></textarea>' +
-              '<div><button class="btn btn-primary" type="submit">Send my answer</button></div></form>');
+              '<div><button class="btn btn-primary" type="submit">Prepare my answer</button></div></form>');
+        const c = document.getElementById("copy");
+        if (c) c.addEventListener("click", () => { const t = document.getElementById("msg"); t.select(); try { navigator.clipboard.writeText(t.value); } catch (err) { document.execCommand("copy"); } c.textContent = "Copied"; });
         const f = document.getElementById("reply");
-        if (f) f.addEventListener("submit", ev => {
+        if (f) f.addEventListener("submit", async ev => {
           ev.preventDefault();
-          const d = f.d.value, body = f.body.value.trim();
-          NS.recordReply({ proposalId: id, decision: d, body: body || ({ accept: "I accept this proposal.", decline: "I decline this proposal.", changes: "I would like changes." })[d], via: "proposal page", from: q.to.email });
+          const d = f.d.value, body = f.body.value.trim() || ({ accept: "I accept this proposal.", decline: "I decline this proposal.", changes: "I would like changes." })[d];
+          const link = await NS.replyLink({ proposalId: p.id, decision: d, body, from: p.to.email });
+          const text = LABEL[d] + "\n\n" + body + "\n\nProposal " + p.id + " from " + p.to.company + ".\nTo record my answer in your Northstar dashboard, open this link:\n" + link;
+          const boss = (p.boss && p.boss.email) || NS.state().settings.bossEmail || "";
+          const mailto = "mailto:" + encodeURIComponent(boss) + "?subject=" + encodeURIComponent("Re: " + p.subject) + "&body=" + encodeURIComponent(text);
+          answered = { d, text, mailto };
+          try { localStorage.setItem(KEY, JSON.stringify(answered)); } catch (err) { /* ignore */ }
+          // Same browser as the Boss (demo): record at once as well; the reply link is deduplicated.
+          if (!portable || NS.getProposal(p.id)) { try { NS.recordReply({ proposalId: p.id, decision: d, body, via: "proposal page", from: p.to.email }); } catch (err) { /* ignore */ } }
           draw();
-          const boss = NS.state().settings.bossEmail;
-          if (boss) {
-            const label = { accept: "ACCEPT", decline: "DECLINE", changes: "CHANGES" }[d];
-            location.href = "mailto:" + encodeURIComponent(boss) + "?subject=" + encodeURIComponent("Re: " + q.subject) + "&body=" + encodeURIComponent(label + "\n\n" + body);
-          }
+          if (boss) location.href = mailto;
         });
       }
       draw();
