@@ -1,36 +1,29 @@
-# Daily master report 2026-12-22
+# Daily master report 2026-12-23
 
 ## Summary
-* **Active Loads:** 4 (LD-28491, LD-28489, LD-28486, LD-28485)
-* **Delivered Loads:** 13 (LD-28490, LD-28487, LD-28484, LD-28483, LD-28482, LD-28481, LD-28480, LD-28479, LD-28478, LD-28477, LD-28476, LD-28475, LD-28474)
+* **Active Loads:** 5 (LD-28491, LD-28489, LD-28488, LD-28486, LD-28485)
+* **Delivered Loads:** 13 (LD-28490, LD-28487, LD-28484 through LD-28474)
 * **Delayed Loads:** 1 (LD-28488)
-* **Total Revenue (All Loads in Data):** $24,670
+* **Total Revenue:** $23,310 (Sum of all 18 loads in the data)
 
 ## Exceptions
-* **LD-28488 (James Miller):** Marked as Delayed with a past delivery date of 2026-12-12. Driver status is flagged as "Attention" in New York, NY with 4h 30m hours left.
-* **Missing Data Assumption:** Specific shipper direct contact details and exact GPS coordinates are missing from the dataset; we assume sales and support teams are utilizing local business directories for outreach.
+* **LD-28488:** Marked as "Delayed" (New York, NY to Boston, MA; Driver James Miller, Truck T-063, status "Attention", delivery date 2026-12-12 had passed relative to today 2026-12-23).
+* **Stale In-Transit Dates:** Multiple loads (LD-28491, LD-28489, LD-28485) are marked "In Transit" with delivery dates prior to today's date (2026-12-23).
 
 ## Driver Availability
-* **Sarah Williams:** Available (Atlanta, GA | T-087 | 10h 45m left)
-* **Olivia Brown:** Available (Orlando, FL | T-091 | 11h 00m left)
-* **Ava Martinez:** Available (Charlotte, NC | T-099 | 9h 40m left)
-* **Marcus Johnson:** On route (Dallas, TX | LD-28491 | 7h 20m left)
-* **David Chen:** On route (El Paso, TX | LD-28489 | 6h 10m left)
-* **James Miller:** Attention (New York, NY | LD-28488 | 4h 30m left)
-* **Noah Davis:** Assigned (Denver, CO | LD-28486 | 8h 15m left)
-* **Ethan Wilson:** On route (Portland, OR | LD-28485 | 5h 50m left)
+* **Available (3):** Sarah Williams (Atlanta, GA), Olivia Brown (Orlando, FL), Ava Martinez (Charlotte, NC)
+* **On Route (4):** Marcus Johnson (Dallas, TX), David Chen (El Paso, TX), James Miller (New York, NY - Attention), Ethan Wilson (Portland, OR)
+* **Assigned (1):** Noah Davis (Denver, CO)
 
-## Employee Highlights
-* **GTM Engineer:** Formulated the Texas Triangle Backhaul Blitz focusing on Houston-Dallas-Phoenix corridors.
-* **SEO / AEO Employee:** Identified top 3 revenue lanes (Houston to Phoenix, LA to Dallas, Chicago to Atlanta) for landing pages.
-* **Web Dev Employee:** Audited data quality, highlighting date logic conflicts on active and delayed loads.
-* **Social Media Employee:** Drafted network update and milestone LinkedIn posts.
-* **Ad Manager Employee:** Created Google Ads test plan keywords and ad texts for top revenue lanes.
-* **Sales Employee:** Defined the Ideal Shipper Profile and drafted first-touch outreach templates.
-* **Customer Support:** Flagged delayed shipment LD-28488 and drafted customer status update.
+## Employee Updates
+* **GTM Engineer:** Drafted a rate-lock growth campaign for the LA-to-Dallas lane ($2,850). DRAFT: held for approval
+* **SEO / AEO Employee:** Outlined landing page structures for top revenue-generating lanes starting with Houston to Phoenix ($3,120). DRAFT: held for approval
+* **Web Dev Employee:** Conducted a data quality audit highlighting status conflicts and past-due delivery dates on active loads. DRAFT: held for approval
+* **Social Media Employee:** Drafted LinkedIn posts highlighting active transits and completed regional deliveries. DRAFT: held for approval
+* **Ad Manager Employee:** Created Google Ads test plans and ad texts for top revenue lanes. DRAFT: held for approval
+* **Sales Employee:** Defined the Ideal Shipper Profile (ISP) and drafted a first-touch outreach email. DRAFT: held for approval
+* **Customer Support:** Drafted proactive customer status updates for at-risk and delayed shipments (LD-28488). DRAFT: held for approval
 
 ## Decisions Waiting for the Owner
-1. Approval to resolve or close out delayed shipment LD-28488 and address driver James Miller's "Attention" status.
-2. Approval of outbound social media drafts and ad campaigns.
-
-DRAFT: held for approval
+* **Load Status Resolutions:** Approve updating the status of past-due "In Transit" loads (LD-28491, LD-28489, LD-28485) and the delayed load (LD-28488) based on driver check-ins.
+* **Outbound Campaigns:** Approve or reject the draft marketing campaigns (GTM, SEO outlines, Social Media posts, Google Ads, and Sales emails).
