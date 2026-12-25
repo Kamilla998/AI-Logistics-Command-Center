@@ -1,42 +1,41 @@
-# Daily master report 2026-12-24
+# Daily master report 2026-12-25
+
+# Northstar Logistics: Daily Operations Report
+*Date: 2026-12-25*
 
 ## Summary
-* **Active Loads:** 5 (LD-28491, LD-28489, LD-28488, LD-28486, LD-28485)
-* **Delivered Loads:** 13 (LD-28490, LD-28487, LD-28484, LD-28483, LD-28482, LD-28481, LD-28480, LD-28479, LD-28478, LD-28477, LD-28476, LD-28475, LD-28474)
-* **Delayed Loads:** 1 explicitly marked delayed (LD-28488), plus 3 severely overdue in-transit loads (LD-28491, LD-28489, LD-28485) and 1 pending load past its delivery date (LD-28486).
-* **Revenue (Delivered):** $17,040
-* **Revenue (Total Data):** $24,610
+* **Active Loads (In Transit):** 3 (LD-28491, LD-28489, LD-28485)
+* **Delivered Loads:** 13
+* **Delayed Loads:** 1 (LD-28488)
+* **Pending Loads:** 1 (LD-28486)
+* **Total Revenue:** $22,610 USD (sum of all 18 loads in dataset)
+* *Assumption: Total revenue aggregates all listed loads in the dataset regardless of past delivery dates.*
 
 ## Exceptions
-* Multiple active loads are past their scheduled delivery dates relative to today's date (2026-12-24):
-  * LD-28491 (Marcus Johnson): Scheduled delivery 2026-12-14.
-  * LD-28489 (David Chen): Scheduled delivery 2026-12-14.
-  * LD-28488 (James Miller): Status "Delayed", scheduled delivery 2026-12-12.
-  * LD-28486 (Noah Davis): Status "Pending", scheduled delivery 2026-12-15.
-  * LD-28485 (Ethan Wilson): Scheduled delivery 2026-12-13.
-* *(Assumption: Shipper contact and detailed location tracking are missing, so exceptions are flagged purely based on scheduled delivery dates vs. 2026-12-24).*
+* **LD-28488:** Delayed (New York, NY to Boston, MA; Driver: James Miller). Scheduled delivery was 2026-12-12.
+* **Past-Due Active/Pending Statuses:** Multiple loads remain marked "In Transit" or "Pending" with delivery dates prior to today's date (2026-12-25), specifically LD-28491, LD-28489, LD-28485, and LD-28486. Customer contact details are missing from the provided data.
 
 ## Driver Availability
-* **Sarah Williams:** Available (Truck T-087, Atlanta, GA, 10h 45m hours left)
-* **Olivia Brown:** Available (Truck T-091, Orlando, FL, 11h 00m hours left)
-* **Ava Martinez:** Available (Truck T-099, Charlotte, NC, 9h 40m hours left)
-* **Noah Davis:** Assigned (Truck T-125, Denver, CO, LD-28486, 8h 15m hours left)
-* **Marcus Johnson:** On route (Truck T-104, Dallas, TX, LD-28491, 7h 20m hours left)
-* **David Chen:** On route (Truck T-112, El Paso, TX, LD-28489, 6h 10m hours left)
-* **Ethan Wilson:** On route (Truck T-076, Portland, OR, LD-28485, 5h 50m hours left)
-* **James Miller:** Attention (Truck T-063, New York, NY, LD-28488, 4h 30m hours left)
+* **Available (3):**
+  * Sarah Williams (Atlanta, GA | 10h 45m HOS)
+  * Olivia Brown (Orlando, FL | 11h 00m HOS)
+  * Ava Martinez (Charlotte, NC | 9h 40m HOS)
+* **On Route / Assigned / Attention (5):**
+  * Marcus Johnson (Dallas, TX | On route | LD-28491)
+  * David Chen (El Paso, TX | On route | LD-28489)
+  * James Miller (New York, NY | Attention | LD-28488)
+  * Noah Davis (Denver, CO | Assigned | LD-28486)
+  * Ethan Wilson (Portland, OR | On route | LD-28485)
 
 ## Employee Highlights
-* **GTM Engineer:** Drafted a Texas corridor backhaul discount campaign targeting 5% off the $3,120 Houston-to-Phoenix rate benchmark.
-* **SEO / AEO Employee:** Selected the top 3 high-rate lanes and structured landing page content for Houston, TX to Phoenix, AZ.
-* **Web Dev Employee:** Flagged critical date and status conflicts for overdue loads LD-28491, LD-28489, and LD-28488.
-* **Social Media Employee:** Drafted three LinkedIn posts highlighting network updates, milestones, and capacity.
-* **Ad Manager Employee:** Created Google Ads test plans and keywords for top lanes originating in Houston and Los Angeles.
-* **Sales Employee:** Defined the Ideal Shipper Profile (ISP) targeting mid-sized manufacturers along primary regional corridors.
-* **Customer Support:** Identified 5 high-risk delayed or overdue shipments impacting the customer experience.
+* **GTM Engineer:** Drafted targeted lane-density pitches for the Houston-Dallas corridor. DRAFT: held for approval
+* **SEO / AEO Employee:** Outlined landing pages and AI answer-engine FAQs for top-rate lanes like Houston to Phoenix. DRAFT: held for approval
+* **Web Dev Employee:** Audited dataset date conflicts, identifying multiple past-due active loads. DRAFT: held for approval
+* **Social Media Employee:** Drafted LinkedIn posts highlighting network operations and regional coverage. DRAFT: held for approval
+* **Ad Manager Employee:** Created Google Ads test plans and keywords for top revenue lanes. DRAFT: held for approval
+* **Sales Employee:** Defined the Ideal Shipper Profile (ISP) and drafted a first-touch outreach email. DRAFT: held for approval
+* **Customer Support:** Drafted proactive customer status messages for delayed shipment LD-28488. DRAFT: held for approval
 
 ## Decisions Waiting for the Owner
-1. Authorize Web Dev and Operations to manually update or close out the severely overdue loads (LD-28491, LD-28489, LD-28488, LD-28485, LD-28486).
-2. Approve outbound GTM and Ad Manager campaigns for the Houston-to-Phoenix and Los Angeles-to-Dallas lanes.
-
-DRAFT: held for approval
+* Authorize operational status overrides to resolve past-due "In Transit," "Pending," and "Delayed" loads (LD-28491, LD-28489, LD-28488, LD-28485, LD-28486). DRAFT: held for approval
+* Approve outbound marketing, SEO structures, ad campaigns, and sales email drafts. DRAFT: held for approval
