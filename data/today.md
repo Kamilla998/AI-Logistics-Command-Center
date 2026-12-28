@@ -1,41 +1,29 @@
-# Daily master report 2026-12-25
-
-# Northstar Logistics: Daily Operations Report
-*Date: 2026-12-25*
+# Daily master report 2026-12-28
 
 ## Summary
-* **Active Loads (In Transit):** 3 (LD-28491, LD-28489, LD-28485)
-* **Delivered Loads:** 13
-* **Delayed Loads:** 1 (LD-28488)
-* **Pending Loads:** 1 (LD-28486)
-* **Total Revenue:** $22,610 USD (sum of all 18 loads in dataset)
-* *Assumption: Total revenue aggregates all listed loads in the dataset regardless of past delivery dates.*
+* **Active:** 4 loads (LD-28491, LD-28489, LD-28486, LD-28485)
+* **Delivered:** 13 loads (LD-28490, LD-28487, LD-28484, LD-28483, LD-28482, LD-28481, LD-28480, LD-28479, LD-28478, LD-28477, LD-28476, LD-28475, LD-28474)
+* **Delayed:** 1 load (LD-28488)
+* **Total Revenue:** $22,480 USD across all 18 listed loads ($16,510 delivered, $4,320 active, $980 delayed)
 
 ## Exceptions
-* **LD-28488:** Delayed (New York, NY to Boston, MA; Driver: James Miller). Scheduled delivery was 2026-12-12.
-* **Past-Due Active/Pending Statuses:** Multiple loads remain marked "In Transit" or "Pending" with delivery dates prior to today's date (2026-12-25), specifically LD-28491, LD-28489, LD-28485, and LD-28486. Customer contact details are missing from the provided data.
+* **LD-28488:** Delayed on route from New York, NY to Boston, MA (Driver James Miller, T-063, status "Attention"). Original delivery date was 2026-12-12 against today's date of 2026-12-28.
+* **Status Inconsistencies:** Multiple active loads (LD-28491, LD-28489, LD-28486) list past delivery or pickup dates relative to today (2026-12-28).
 
 ## Driver Availability
-* **Available (3):**
-  * Sarah Williams (Atlanta, GA | 10h 45m HOS)
-  * Olivia Brown (Orlando, FL | 11h 00m HOS)
-  * Ava Martinez (Charlotte, NC | 9h 40m HOS)
-* **On Route / Assigned / Attention (5):**
-  * Marcus Johnson (Dallas, TX | On route | LD-28491)
-  * David Chen (El Paso, TX | On route | LD-28489)
-  * James Miller (New York, NY | Attention | LD-28488)
-  * Noah Davis (Denver, CO | Assigned | LD-28486)
-  * Ethan Wilson (Portland, OR | On route | LD-28485)
+* **Sarah Williams (T-087):** Available (Atlanta, GA | 10h 45m HOS)
+* **Olivia Brown (T-091):** Available (Orlando, FL | 11h 00m HOS)
+* **Ava Martinez (T-099):** Available (Charlotte, NC | 9h 40m HOS)
+* **On Route / Assigned:** Marcus Johnson (T-104), David Chen (T-112), James Miller (T-063), Noah Davis (T-125), Ethan Wilson (T-076)
 
-## Employee Highlights
-* **GTM Engineer:** Drafted targeted lane-density pitches for the Houston-Dallas corridor. DRAFT: held for approval
-* **SEO / AEO Employee:** Outlined landing pages and AI answer-engine FAQs for top-rate lanes like Houston to Phoenix. DRAFT: held for approval
-* **Web Dev Employee:** Audited dataset date conflicts, identifying multiple past-due active loads. DRAFT: held for approval
-* **Social Media Employee:** Drafted LinkedIn posts highlighting network operations and regional coverage. DRAFT: held for approval
-* **Ad Manager Employee:** Created Google Ads test plans and keywords for top revenue lanes. DRAFT: held for approval
-* **Sales Employee:** Defined the Ideal Shipper Profile (ISP) and drafted a first-touch outreach email. DRAFT: held for approval
-* **Customer Support:** Drafted proactive customer status messages for delayed shipment LD-28488. DRAFT: held for approval
+## Employee Updates
+* **GTM Engineer:** Drafted a dedicated lane pitch and backhaul discount strategy targeting the LA-to-Dallas and Houston-to-Phoenix corridors.
+* **SEO / AEO Employee:** Created structured landing page outlines and AI assistant FAQ questions for top-performing lanes.
+* **Web Dev Employee:** Identified critical database status/date inconsistencies and missing driver contact fields.
+* **Social Media Employee:** Drafted LinkedIn posts highlighting network reach, regional delivery success, and fleet capacity.
+* **Ad Manager Employee:** Developed Google Ads test plans, keywords, and copy variations for high-rate lanes.
+* **Sales Employee:** Defined the Ideal Shipper Profile and drafted a first-touch outreach email template.
+* **Customer Support:** Flagged at-risk shipments (LD-28488 and LD-28486) and drafted proactive customer status updates.
 
 ## Decisions Waiting for the Owner
-* Authorize operational status overrides to resolve past-due "In Transit," "Pending," and "Delayed" loads (LD-28491, LD-28489, LD-28488, LD-28485, LD-28486). DRAFT: held for approval
-* Approve outbound marketing, SEO structures, ad campaigns, and sales email drafts. DRAFT: held for approval
+* **Approval of Outbound Drafts:** Review and approve the drafted GTM experiments, social media posts, Google Ads campaigns, and customer support messages. *(Assumption: All outbound items remain held for approval until explicitly signed off.)*
