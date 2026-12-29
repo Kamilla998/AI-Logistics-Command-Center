@@ -1,29 +1,35 @@
-# Daily master report 2026-12-28
+# Daily master report 2026-12-29
 
 ## Summary
-* **Active:** 4 loads (LD-28491, LD-28489, LD-28486, LD-28485)
-* **Delivered:** 13 loads (LD-28490, LD-28487, LD-28484, LD-28483, LD-28482, LD-28481, LD-28480, LD-28479, LD-28478, LD-28477, LD-28476, LD-28475, LD-28474)
-* **Delayed:** 1 load (LD-28488)
-* **Total Revenue:** $22,480 USD across all 18 listed loads ($16,510 delivered, $4,320 active, $980 delayed)
+* **Active Loads:** 4 (LD-28491, LD-28489, LD-28488, LD-28485)
+* **Delivered Loads:** 13 (LD-28490, LD-28487, LD-28484, and LD-28483 down to LD-28474)
+* **Delayed Loads:** 1 (LD-28488)
+* **Pending Loads:** 1 (LD-28486)
+* **Total Revenue:** $25,120 (Sum of all 18 loads in the data)
 
 ## Exceptions
-* **LD-28488:** Delayed on route from New York, NY to Boston, MA (Driver James Miller, T-063, status "Attention"). Original delivery date was 2026-12-12 against today's date of 2026-12-28.
-* **Status Inconsistencies:** Multiple active loads (LD-28491, LD-28489, LD-28486) list past delivery or pickup dates relative to today (2026-12-28).
+* **Load LD-28488 (New York, NY to Boston, MA):** Marked as Delayed, driver James Miller (T-063), past the scheduled delivery date of 2026-12-12.
+* **Load LD-28486 (Denver, CO to Kansas City, MO):** Marked as Pending, assigned to driver Noah Davis (T-125), past the scheduled delivery date of 2026-12-15.
+* **Stale In-Transit Dates:** Multiple loads (LD-28491, LD-28489, LD-28485) show "In Transit" with delivery dates in mid-December 2026, conflicting with today's date of 2026-12-29.
 
 ## Driver Availability
-* **Sarah Williams (T-087):** Available (Atlanta, GA | 10h 45m HOS)
-* **Olivia Brown (T-091):** Available (Orlando, FL | 11h 00m HOS)
-* **Ava Martinez (T-099):** Available (Charlotte, NC | 9h 40m HOS)
-* **On Route / Assigned:** Marcus Johnson (T-104), David Chen (T-112), James Miller (T-063), Noah Davis (T-125), Ethan Wilson (T-076)
+* **Marcus Johnson (T-104):** On route (Dallas, TX) - Load LD-28491
+* **Sarah Williams (T-087):** Available (Atlanta, GA) - No active load
+* **David Chen (T-112):** On route (El Paso, TX) - Load LD-28489
+* **James Miller (T-063):** Attention / Delayed (New York, NY) - Load LD-28488
+* **Olivia Brown (T-091):** Available (Orlando, FL) - No active load
+* **Noah Davis (T-125):** Assigned (Denver, CO) - Load LD-28486
+* **Ethan Wilson (T-076):** On route (Portland, OR) - Load LD-28485
+* **Ava Martinez (T-099):** Available (Charlotte, NC) - No active load
 
-## Employee Updates
-* **GTM Engineer:** Drafted a dedicated lane pitch and backhaul discount strategy targeting the LA-to-Dallas and Houston-to-Phoenix corridors.
-* **SEO / AEO Employee:** Created structured landing page outlines and AI assistant FAQ questions for top-performing lanes.
-* **Web Dev Employee:** Identified critical database status/date inconsistencies and missing driver contact fields.
-* **Social Media Employee:** Drafted LinkedIn posts highlighting network reach, regional delivery success, and fleet capacity.
-* **Ad Manager Employee:** Developed Google Ads test plans, keywords, and copy variations for high-rate lanes.
-* **Sales Employee:** Defined the Ideal Shipper Profile and drafted a first-touch outreach email template.
-* **Customer Support:** Flagged at-risk shipments (LD-28488 and LD-28486) and drafted proactive customer status updates.
+## Employee Highlights
+* **GTM Engineer:** Drafted a dedicated capacity pitch for the Los Angeles to Dallas lane using driver Marcus Johnson.
+* **SEO / AEO Employee:** Selected top-rate lanes and outlined a landing page for the Houston to Phoenix lane.
+* **Web Dev Employee:** Identified critical status/date conflicts and missing data fields in the dashboard.
+* **Social Media Employee:** Drafted LinkedIn posts highlighting operational milestones and active transit lanes.
+* **Ad Manager Employee:** Created Google Ads test plans targeting high-rate lanes like Houston to Phoenix and LA to Dallas.
+* **Sales Employee:** Defined the Ideal Shipper Profile (ISP) and drafted a first-touch outreach email template.
+* **Customer Support:** Flagged delayed shipment LD-28488 and drafted a proactive status message for the customer.
 
 ## Decisions Waiting for the Owner
-* **Approval of Outbound Drafts:** Review and approve the drafted GTM experiments, social media posts, Google Ads campaigns, and customer support messages. *(Assumption: All outbound items remain held for approval until explicitly signed off.)*
+* *Assumption:* Owner approval is required to bulk-update past-due active/delayed/pending loads to "Delivered" based on the assumption that mid-December transit dates have concluded.
