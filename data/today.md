@@ -1,38 +1,34 @@
-# Daily master report 2026-12-30
+# Daily master report 2026-12-31
 
-## Operations Report: December 30, 2026
-
-### Summary
-* **Active Loads:** 4 (LD-28491, LD-28489, LD-28485 in transit; LD-28486 pending)
-* **Delivered Loads:** 13 (LD-28490, LD-28487, LD-28484, and LD-28483 through LD-28474)
+## Summary
+* **Active Loads:** 4 (LD-28491, LD-28489, LD-28486, LD-28485)
+* **Delivered Loads:** 13 (LD-28490, LD-28487, LD-28484, LD-28483, LD-28482, LD-28481, LD-28480, LD-28479, LD-28478, LD-28477, LD-28476, LD-28475, LD-28474)
 * **Delayed Loads:** 1 (LD-28488)
-* **Total Revenue:** $23,730 (Sum of all 18 loads in the dataset)
+* **Total Revenue (All Loads in Data):** $23,430
 
-### Exceptions
-* **Delayed Shipment:** Load LD-28488 (New York, NY to Boston, MA) missed its December 12, 2026 delivery deadline and remains marked as delayed.
-* **Stale Transit Statuses:** Multiple loads (LD-28491, LD-28489, LD-28485) show "In Transit" status despite pickup and delivery dates in mid-December 2026.
-* **Assumption:** Shipper contact information and precise delivery verification timestamps are missing from the current dataset; we assume dispatch must manually verify actual delivery completion with drivers for these stale records.
+## Exceptions
+* **Load LD-28488 (New York, NY to Boston, MA):** Marked as `Delayed` with a delivery date of `2026-12-12`, while today's date is `2026-12-31`. Driver James Miller (`T-063`) is flagged with status `Attention`.
+* **Assumption:** Customer contact details are missing from the provided data, so customer notifications are held pending manual lookup. DRAFT: held for approval
 
-### Driver Availability
-* **Sarah Williams:** Available (Atlanta, GA | 10h 45m hours left)
-* **Olivia Brown:** Available (Orlando, FL | 11h 00m hours left)
-* **Ava Martinez:** Available (Charlotte, NC | 9h 40m hours left)
-* **Marcus Johnson:** On route (LD-28491)
-* **David Chen:** On route (LD-28489)
-* **Ethan Wilson:** On route (LD-28485)
-* **Noah Davis:** Assigned (LD-28486)
-* **James Miller:** Attention / Delayed (LD-28488)
+## Driver Availability
+* **Sarah Williams:** Available (Atlanta, GA | Truck T-087 | 10h 45m HOS)
+* **Olivia Brown:** Available (Orlando, FL | Truck T-091 | 11h 00m HOS)
+* **Ava Martinez:** Available (Charlotte, NC | Truck T-099 | 9h 40m HOS)
+* **Noah Davis:** Assigned (Denver, CO | Truck T-125 | 8h 15m HOS)
+* **Marcus Johnson:** On route (Dallas, TX | Truck T-104 | 7h 20m HOS)
+* **David Chen:** On route (El Paso, TX | Truck T-112 | 6h 10m HOS)
+* **Ethan Wilson:** On route (Portland, OR | Truck T-076 | 5h 50m HOS)
+* **James Miller:** Attention / Delayed (New York, NY | Truck T-063 | 4h 30m HOS)
 
-### Employee Updates
-* **GTM Engineer:** Drafted a targeted outbound campaign focused on the Los Angeles to Dallas lane.
-* **SEO / AEO Employee:** Selected the top 3 high-rate lanes and outlined corresponding landing pages.
-* **Web Dev Employee:** Conducted a data quality audit identifying critical status conflicts with stale in-transit and delayed loads.
-* **Social Media Employee:** Drafted three LinkedIn posts highlighting active lanes and regional coverage.
-* **Ad Manager Employee:** Created a Google Ads test plan with keywords and ad variations for top revenue lanes.
-* **Sales Employee:** Defined the Ideal Shipper Profile (ISP) based on high-volume regional corridors.
-* **Customer Support:** Flagged shipment LD-28488 as at-risk and drafted a customer delay notification.
+## Employee Updates
+* **GTM Engineer:** Drafted a flash pricing campaign targeting high-value lanes like Houston to Phoenix. DRAFT: held for approval
+* **SEO / AEO Employee:** Outlined landing pages and AI answer-engine FAQs for top revenue lanes. DRAFT: held for approval
+* **Web Dev Employee:** Audited data quality, highlighting status conflicts for past-due "In Transit" and "Delayed" loads against today's date (`2026-12-31`). DRAFT: held for approval
+* **Social Media Employee:** Drafted LinkedIn network update and operational resilience posts. DRAFT: held for approval
+* **Ad Manager Employee:** Created a Google Ads test plan targeting top revenue lanes with keyword and ad copy variations. DRAFT: held for approval
+* **Sales Employee:** Defined the Ideal Shipper Profile and drafted a first-touch outreach email template. DRAFT: held for approval
+* **Customer Support:** Flagged delayed shipment LD-28488 and prepared an internal escalation and customer notification draft. DRAFT: held for approval
 
-### Decisions Waiting for the Owner
-1. **Approve Dashboard Logic Fix:** Authorize the web developer to update dashboard rules to flag and prompt status updates for loads past their delivery window by more than 48 hours.
-2. **Approve Marketing Drafts:** Authorize the outbound GTM pitches, SEO landing page structures, LinkedIn posts, and Google Ads campaigns.
-3. **Approve Customer Notification:** Authorize the customer delay message for load LD-28488.
+## Decisions Waiting for the Owner
+* **Decision 1:** Authorize status updates for past-due active loads (LD-28491, LD-28489, LD-28485, LD-28486) and resolve the disposition of delayed load LD-28488. DRAFT: held for approval
+* **Decision 2:** Approve marketing, SEO, social media, and sales outreach drafts to initiate shipper acquisition campaigns. DRAFT: held for approval
